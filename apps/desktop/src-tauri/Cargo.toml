@@ -19,6 +19,7 @@ tauri-build = { workspace = true, features = [] }
 
 [dependencies]
 tauri = { workspace = true, features = [] }
+tauri-plugin-single-instance = "~2.5"
 
 [lints]
 workspace = true
