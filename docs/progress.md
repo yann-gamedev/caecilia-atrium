@@ -24,6 +24,7 @@ Hal di luar cakupan tugas yang perlu ditangani nanti.
 - (T-003) `tauri.conf.json` belum mengatur `app.security.csp` (default Tauri: tanpa CSP). Belum ada tugas yang saya baca yang mengaturnya; perlu ditetapkan sebelum ada data nyata di WebView.
 - (T-004) `pnpm build` membuat dua installer (MSI dan NSIS) karena `bundle.targets = "all"`. Pada build pertama, Tauri mengunduh WiX dan NSIS dari GitHub, sehingga CI (T-005) butuh akses jaringan atau cache. Tetapkan target installer yang dipakai saat menyusun rilis.
 - (T-004) Konfigurasi Vitest meng-extend `vite.config.ts` (lewat `mergeConfig`) agar alias `$lib` tersedia untuk test `lib/format` dan `lib/api`.
+- (T-005) Struktur YAML, instalasi pnpm dari lockfile, format/Clippy/test Rust, serta check/lint/test frontend lulus di Windows lokal. Status masih `[~]` sampai workflow lulus di PR.
 
 ## Pertanyaan
 
