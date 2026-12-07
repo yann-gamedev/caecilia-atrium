@@ -7,6 +7,7 @@ use std::sync::atomic::{AtomicU8, Ordering};
 
 use tauri::{AppHandle, Manager, RunEvent, Runtime};
 
+mod lifecycle;
 mod tray;
 
 /// Label window utama aplikasi.
@@ -21,7 +22,7 @@ pub(crate) fn show_and_focus_main_window<R: Runtime>(app: &AppHandle<R>) {
     }
 }
 
-/// Menjalankan aplikasi Tauri sampai window terakhir ditutup.
+/// Menjalankan aplikasi Tauri beserta tray dan lifecycle window utama.
 ///
 /// # Errors
 ///
@@ -48,6 +49,7 @@ pub fn run() -> tauri::Result<()> {
             tray::setup(app.handle())?;
             Ok(())
         })
+        .on_window_event(lifecycle::handle_window_event)
         .build(tauri::generate_context!())?;
 
     app.run(move |app, event| {
