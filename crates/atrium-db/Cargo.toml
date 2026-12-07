@@ -1,0 +1,15 @@
+[package]
+name = "atrium-db"
+description = "Koneksi SQLite/SQLCipher, migrasi, implementasi repo, dan backup Caecilia Atrium."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+atrium-core.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true

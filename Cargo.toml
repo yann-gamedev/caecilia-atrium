@@ -1,0 +1,28 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "UNLICENSED"
+publish = false
+
+[workspace.dependencies]
+# Versi baseline: docs/decisions.md ADR-017. Versi exact dikunci di Cargo.lock.
+serde = { version = "1.0", features = ["derive"] }
+thiserror = "2.0"
+tracing = "0.1"
+uuid = { version = "1.29", features = ["v7", "serde"] }
+jiff = "1.1"
+tokio = "1.54"
+
+# Crate internal
+atrium-core = { path = "crates/atrium-core" }
+
+[workspace.lints.cargo]
+# Sementara selama scaffold (T-001): crate masih kosong, tetapi dependensi
+# sengaja dideklarasikan agar versi ADR-017 terkunci di Cargo.lock.
+# Kembalikan ke "warn" setelah T-012, T-013, dan T-019 mengisi crate.
+unused_dependencies = "allow"
+unused_workspace_dependencies = "allow"

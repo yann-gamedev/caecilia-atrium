@@ -1,0 +1,408 @@
+{
+  "catalogType": "atrium_design_catalog_not_mcp_wire_payload",
+  "catalogDescription": "Machine-readable Caecilia Atrium tool policy and schema catalog. The runtime maps enabled entries into MCP protocol messages and enforces Caecilia Atrium-specific permissions and limits in the Rust service layer.",
+  "catalogVersion": "0.2.0",
+  "protocolRevision": "2026-07-28",
+  "server": {
+    "name": "atrium-personal-data",
+    "version": "0.2.0",
+    "transport": "stdio",
+    "lifecycle": "on_demand",
+    "description": "Read-only, permission-gated tools for Caecilia Atrium personal data.",
+    "sdk": {
+      "crate": "rmcp",
+      "pin": "exact version recorded in Cargo.lock after T-090 smoke test (tools/list + tools/call)"
+    }
+  },
+  "globalPolicy": {
+    "defaultPermission": "deny",
+    "baselineAccessMode": "read_only",
+    "maxToolOutputBytes": 32768,
+    "maxListLimit": 50,
+    "allowArbitrarySql": false,
+    "allowShellOrFilesystem": false,
+    "requireUserConsentForExternalLlmContext": true,
+    "externalContentIsUntrusted": true
+  },
+  "tools": [
+    {
+      "name": "atrium.finance.get_spending_summary",
+      "description": "Return income, expense and net-flow totals for one currency and date range. Does not convert currencies.",
+      "dataDomain": "finance.summary",
+      "requiredPermission": "finance.summary.read",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "dateFrom",
+          "dateTo",
+          "currencyCode"
+        ],
+        "properties": {
+          "dateFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "dateTo": {
+            "type": "string",
+            "format": "date"
+          },
+          "currencyCode": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "limits": {
+        "maxDateRangeDays": 366
+      },
+      "phase": "P1"
+    },
+    {
+      "name": "atrium.finance.get_budget_status",
+      "description": "Return budget amount, spent amount and remaining amount for active budgets as of a date.",
+      "dataDomain": "finance.budget",
+      "requiredPermission": "finance.budget.read",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "asOfDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "currencyCode": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "phase": "P1"
+    },
+    {
+      "name": "atrium.finance.list_transactions",
+      "description": "List a limited set of transaction metadata. Notes are excluded by default and require a separate user privacy setting.",
+      "dataDomain": "finance.transactions",
+      "requiredPermission": "finance.transactions.read",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "dateFrom",
+          "dateTo"
+        ],
+        "properties": {
+          "dateFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "dateTo": {
+            "type": "string",
+            "format": "date"
+          },
+          "transactionType": {
+            "type": "string",
+            "enum": [
+              "income",
+              "expense"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 20
+          },
+          "includeNotes": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "limits": {
+        "maxDateRangeDays": 90,
+        "defaultLimit": 20,
+        "maxLimit": 50
+      },
+      "phase": "P1"
+    },
+    {
+      "name": "atrium.tasks.list",
+      "description": "List local tasks with status, due date and priority. Does not create or modify tasks.",
+      "dataDomain": "tasks",
+      "requiredPermission": "tasks.read",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "open",
+                "in_progress",
+                "completed",
+                "cancelled"
+              ]
+            },
+            "maxItems": 4
+          },
+          "dueBefore": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dueAfter": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "low",
+              "normal",
+              "high",
+              "urgent"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 25
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "phase": "P1"
+    },
+    {
+      "name": "atrium.calendar.list_upcoming_events",
+      "description": "List cached calendar events from connected read-only calendar integrations. Results include source and last-sync time.",
+      "dataDomain": "calendar.events",
+      "requiredPermission": "calendar.events.read",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 20
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "limits": {
+        "maxDateRangeDays": 90,
+        "maxLimit": 50
+      },
+      "phase": "P1",
+      "preconditions": [
+        "google_calendar integration connected"
+      ]
+    },
+    {
+      "name": "atrium.github.get_overview",
+      "description": "Return repository and recent activity metadata from the user's connected GitHub integration. Remote fetches are read-only.",
+      "dataDomain": "github.overview",
+      "requiredPermission": "github.overview.read",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repositoryFullName": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "includeRecentActivity": {
+            "type": "boolean",
+            "default": true
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "default": 10
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "limits": {
+        "maxRepositories": 20,
+        "maxActivityItems": 20
+      },
+      "phase": "P1",
+      "preconditions": [
+        "github integration connected"
+      ]
+    },
+    {
+      "name": "atrium.ai_usage.get_summary",
+      "description": "Summarize Atrium-observed token usage and separately reported provider-account usage. Each value is labeled by its source and confidence.",
+      "dataDomain": "ai_usage",
+      "requiredPermission": "ai_usage.read",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "dateFrom",
+          "dateTo"
+        ],
+        "properties": {
+          "dateFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "dateTo": {
+            "type": "string",
+            "format": "date"
+          },
+          "providerKey": {
+            "type": "string",
+            "maxLength": 80
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "limits": {
+        "maxDateRangeDays": 366
+      },
+      "phase": "P1"
+    },
+    {
+      "name": "atrium.health.get_daily_steps",
+      "description": "Return daily step totals explicitly synced from Android Health Connect. No raw health records are exposed.",
+      "dataDomain": "health.steps.daily",
+      "requiredPermission": "health.steps.read",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "dateFrom",
+          "dateTo"
+        ],
+        "properties": {
+          "dateFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "dateTo": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "limits": {
+        "maxDateRangeDays": 31
+      },
+      "phase": "P1 (aktif hanya bila ada paired_devices.is_active=1; jika tidak, tool tidak muncul di tools/list)",
+      "preconditions": [
+        "module health enabled",
+        "at least one active paired device"
+      ]
+    },
+    {
+      "name": "atrium.integrations.get_status",
+      "description": "Return enabled integrations, their connection state and last successful sync timestamp. Never returns credentials or raw scopes that contain secrets.",
+      "dataDomain": "integrations.status",
+      "requiredPermission": "integrations.status.read",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "phase": "P1"
+    }
+  ],
+  "resources": [
+    {
+      "uri": "atrium://overview/today",
+      "name": "Today's overview",
+      "permission": "overview.read",
+      "enabledByDefault": false
+    },
+    {
+      "uri": "atrium://tasks/upcoming",
+      "name": "Upcoming tasks",
+      "permission": "tasks.read",
+      "enabledByDefault": false
+    }
+  ],
+  "prompts": [
+    {
+      "name": "atrium.daily_briefing",
+      "description": "Create a concise daily briefing from only the domains the user has allowed.",
+      "requiredPermissions": [
+        "overview.read"
+      ]
+    },
+    {
+      "name": "atrium.weekly_review",
+      "description": "Review weekly tasks and finance summaries without making changes.",
+      "requiredPermissions": [
+        "tasks.read",
+        "finance.summary.read"
+      ]
+    }
+  ]
+}

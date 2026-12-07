@@ -1,0 +1,294 @@
+openapi: 3.1.0
+info:
+  title: Caecilia Atrium - Android Companion Sync API
+  version: 0.2.0
+  description: >-
+    Narrow, local-first sync API for Android Health Connect daily step aggregates.
+    The API is not a general-purpose remote desktop or database API. It accepts
+    only allow-listed, aggregated payloads. Initial deployment is LAN-only and
+    enabled by an explicit user action on the Windows desktop.
+servers:
+  - url: https://{desktopHost}:{port}/api/v1
+    description: Windows Atrium HTTPS listener on the paired private LAN
+    variables:
+      desktopHost:
+        default: 192.168.1.10
+      port:
+        default: '48172'
+tags:
+  - name: Pairing
+  - name: Sync
+security: []
+paths:
+  /pairing/completions:
+    post:
+      tags: [Pairing]
+      operationId: completeDevicePairing
+      summary: Complete a one-time user-approved device pairing
+      description: >-
+        The desktop creates a short-lived pairing challenge and presents it to
+        the user as a QR code or one-time code. The challenge is single-use and
+        expires quickly. The Android client proves possession of a device key.
+        The resulting opaque device credential is returned once and stored in
+        Android Keystore. Do not log the pairing code or returned credential.
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PairingCompletionRequest'
+      responses:
+        '200':
+          description: Pairing completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PairingCompletionResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          description: Challenge already used, expired, or device already paired
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /sync/status:
+    get:
+      tags: [Sync]
+      operationId: getSyncStatus
+      summary: Read the paired device's sync status
+      security:
+        - DeviceBearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      responses:
+        '200':
+          description: Sync status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncStatusResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /health/steps:batch:
+    post:
+      tags: [Sync]
+      operationId: uploadDailyStepAggregates
+      summary: Upload one or more daily step aggregates
+      description: >-
+        Accepts daily totals only. Raw Health Connect records, routes, location,
+        heart rate, sleep records, message content, and other health data are
+        outside this contract. A batch is idempotent. Use an Idempotency-Key
+        header and unique metric dates. The Android app should use Health Connect
+        aggregation for cumulative StepsRecord data to avoid double counting.
+      security:
+        - DeviceBearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DailyStepsBatchRequest'
+      responses:
+        '202':
+          description: Batch accepted for validation and upsert
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DailyStepsBatchResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: Idempotency key reused with a different payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '413':
+          description: Payload too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+components:
+  securitySchemes:
+    DeviceBearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque-device-token
+      description: >-
+        Per-device opaque credential issued once during pairing, stored in
+        Android Keystore, revocable from the Windows Atrium settings. It must be
+        sent only over the pinned HTTPS connection.
+  parameters:
+    RequestId:
+      name: X-Request-Id
+      in: header
+      required: false
+      schema:
+        type: string
+        maxLength: 100
+      description: Client-generated correlation identifier; never a secret.
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 16
+        maxLength: 128
+      description: Random unique key per logical batch submission.
+  responses:
+    BadRequest:
+      description: Validation error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Unauthorized:
+      description: Missing, invalid, expired, or revoked device credential
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Forbidden:
+      description: Device is not authorized for this data domain
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    TooManyRequests:
+      description: Rate limit exceeded
+      headers:
+        Retry-After:
+          schema: { type: integer, minimum: 1 }
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    ServiceUnavailable:
+      description: Sync listener is shutting down or temporarily unavailable
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+  schemas:
+    PairingCompletionRequest:
+      type: object
+      additionalProperties: false
+      required: [challengeId, oneTimeCode, deviceId, deviceName, platform, devicePublicKey]
+      properties:
+        challengeId: { type: string, format: uuid }
+        oneTimeCode: { type: string, minLength: 6, maxLength: 64, writeOnly: true }
+        deviceId: { type: string, format: uuid }
+        deviceName: { type: string, minLength: 1, maxLength: 80 }
+        platform: { type: string, const: android }
+        devicePublicKey:
+          type: string
+          minLength: 32
+          maxLength: 4096
+          description: Public key only; private key stays in Android Keystore.
+        certificateFingerprint:
+          type: string
+          maxLength: 128
+          description: Fingerprint of the desktop certificate shown in the pairing QR/code.
+    PairingCompletionResponse:
+      type: object
+      additionalProperties: false
+      required: [deviceId, deviceCredential, credentialExpiresAt, grantedDomains]
+      properties:
+        deviceId: { type: string, format: uuid }
+        deviceCredential:
+          type: string
+          writeOnly: true
+          description: Opaque token returned once; store in Android Keystore and never log.
+        credentialExpiresAt: { type: string, format: date-time }
+        grantedDomains:
+          type: array
+          items: { type: string, enum: [health.steps.daily] }
+    DailyStepsBatchRequest:
+      type: object
+      additionalProperties: false
+      required: [schemaVersion, deviceId, source, records]
+      properties:
+        schemaVersion: { type: string, const: '1.0' }
+        deviceId: { type: string, format: uuid }
+        source: { type: string, const: health_connect }
+        records:
+          type: array
+          minItems: 1
+          maxItems: 31
+          items:
+            $ref: '#/components/schemas/DailyStepsRecord'
+    DailyStepsRecord:
+      type: object
+      additionalProperties: false
+      required: [metricDate, steps, unit, timezone, aggregatedAt]
+      properties:
+        metricDate: { type: string, format: date }
+        steps: { type: integer, minimum: 0, maximum: 200000 }
+        unit: { type: string, const: count }
+        timezone:
+          type: string
+          minLength: 3
+          maxLength: 64
+          description: IANA timezone name, e.g. Asia/Jakarta.
+        aggregatedAt: { type: string, format: date-time }
+    DailyStepsBatchResponse:
+      type: object
+      additionalProperties: false
+      required: [requestId, accepted, inserted, updated, duplicates]
+      properties:
+        requestId: { type: string }
+        accepted: { type: integer, minimum: 0 }
+        inserted: { type: integer, minimum: 0 }
+        updated: { type: integer, minimum: 0 }
+        duplicates: { type: integer, minimum: 0 }
+    SyncStatusResponse:
+      type: object
+      additionalProperties: false
+      required: [deviceId, connected, grantedDomains]
+      properties:
+        deviceId: { type: string, format: uuid }
+        connected: { type: boolean }
+        lastSuccessfulSyncAt: { type: string, format: date-time }
+        grantedDomains:
+          type: array
+          items: { type: string, enum: [health.steps.daily] }
+        pendingLocalRecords: { type: integer, minimum: 0 }
+    ErrorResponse:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          required: [code, message, requestId, retryable]
+          properties:
+            code: { type: string, maxLength: 64 }
+            message: { type: string, maxLength: 300 }
+            requestId: { type: string, maxLength: 100 }
+            retryable: { type: boolean }
+            details:
+              type: object
+              additionalProperties: true
