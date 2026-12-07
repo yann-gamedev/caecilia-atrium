@@ -32,7 +32,7 @@ Total: **96 tugas** (Phase 0: 39, Phase 1: 57).
 | [x] | [T-002](T-002.md) | Scaffold SvelteKit (adapter-static) | S | T-001 |
 | [x] | [T-003](T-003.md) | Integrasi Tauri 2 | S | T-002 |
 | [x] | [T-004](T-004.md) | Tooling lint, format, test | S | T-003 |
-| [ ] | [T-005](T-005.md) | CI GitHub Actions (Windows) | S | T-004 |
+| [x] | [T-005](T-005.md) | CI GitHub Actions (Windows) | S | T-004 |
 
 ### 0B · Tray & lifecycle
 

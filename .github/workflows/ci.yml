@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      # Keep CI builds separate from the existing files under target/.
+      CARGO_TARGET_DIR: target/ci
+    steps:
+      - name: Preserve LF line endings for Prettier
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Set up Rust
+        run: rustup show
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: '. -> target/ci'
+
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check Rust formatting
+        run: cargo fmt --all --check
+
+      - name: Lint Rust
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
+
+      - name: Test Rust
+        run: cargo test --locked --workspace
+
+      - name: Check frontend
+        run: pnpm -C apps/desktop check
+
+      - name: Lint frontend
+        run: pnpm -C apps/desktop lint
+
+      - name: Test frontend
+        run: pnpm -C apps/desktop test
