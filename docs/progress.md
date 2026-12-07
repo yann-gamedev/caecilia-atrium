@@ -10,6 +10,7 @@ Satu baris per tugas yang selesai. Tulis apa adanya, termasuk angka yang tidak m
 | T-002 | 2026-12-07 | Scaffold SvelteKit 3 + Svelte 5 + TS strict di apps/desktop dengan adapter-static (fallback index.html), ssr=false, prerender=true; script root dev/build/check | build menghasilkan `build/` statis; svelte-check 0 error 0 warning; terkunci: svelte 5.60.2, kit 3.5.0, adapter-static 4.0.1, vite 8.4.1, vite-plugin-svelte 7.3.3, svelte-check 4.7.9, typescript 6.0.3 | TypeScript memakai 6.0.3, bukan 7.0.x (ADR-017); `svelte.config.js` tidak dipakai di SvelteKit 3. Lihat Temuan & Pertanyaan |
 | T-003 | 2026-12-07 | Integrasi Tauri 2: crate `apps/desktop/src-tauri` (atrium-desktop) jadi member workspace, satu window `main`, ikon placeholder, `pnpm dev`/`pnpm build` = `tauri dev`/`tauri build` | `pnpm dev` membuka window "Caecilia Atrium" (luar 1296×839 termasuk bingkai) yang menampilkan halaman SvelteKit; build/clippy/fmt/test Rust dan svelte-check lulus; terkunci: tauri 2.13.0, tauri-build 2.8.0, @tauri-apps/cli 2.13.0 | `tauri-build` bernomor versi sendiri (2.8 untuk tauri 2.13). Ikon masih placeholder. Lihat Temuan |
 | T-004 | 2026-12-07 | Tooling frontend: ESLint (flat config + svelte + typescript-eslint, `no-console`), Prettier + plugin svelte, Vitest dengan test sanity; script `check`/`lint`/`format`/`test`; `.editorconfig` dan `.gitignore` | Semua perintah §5 (kecuali perf) lulus: install, `pnpm dev` (window muncul), test Rust, lint Rust, check+lint frontend, Vitest 1/1, `pnpm build` → MSI 2,86 MiB + NSIS 1,89 MiB (release 3m10s); terkunci: eslint 10.16.0, typescript-eslint 8.74.0, eslint-plugin-svelte 3.24.1, prettier 3.10.2, prettier-plugin-svelte 4.2.0, vitest 5.1.2 | `tauri build` pertama mengunduh WiX 3.14 dan NSIS 3.13 dari GitHub. Lihat Temuan |
+| T-005 | 2026-12-07 | GitHub Actions menjalankan pemeriksaan Rust dan frontend di Windows untuk push dan PR ke `main`, dengan cache Cargo dan pnpm | [CI Windows lulus di PR #1](https://github.com/yann-gamedev/caecilia-atrium/actions/runs/47852293101) | Checkout mempertahankan LF agar Prettier lulus |
 
 ## Temuan
 
@@ -24,7 +25,6 @@ Hal di luar cakupan tugas yang perlu ditangani nanti.
 - (T-003) `tauri.conf.json` belum mengatur `app.security.csp` (default Tauri: tanpa CSP). Belum ada tugas yang saya baca yang mengaturnya; perlu ditetapkan sebelum ada data nyata di WebView.
 - (T-004) `pnpm build` membuat dua installer (MSI dan NSIS) karena `bundle.targets = "all"`. Pada build pertama, Tauri mengunduh WiX dan NSIS dari GitHub, sehingga CI (T-005) butuh akses jaringan atau cache. Tetapkan target installer yang dipakai saat menyusun rilis.
 - (T-004) Konfigurasi Vitest meng-extend `vite.config.ts` (lewat `mergeConfig`) agar alias `$lib` tersedia untuk test `lib/format` dan `lib/api`.
-- (T-005) Struktur YAML, instalasi pnpm dari lockfile, format/Clippy/test Rust, serta check/lint/test frontend lulus di Windows lokal. Status masih `[~]` sampai workflow lulus di PR.
 
 ## Pertanyaan
 
