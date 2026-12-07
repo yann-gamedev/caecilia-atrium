@@ -20,7 +20,7 @@ Format: **Keputusan**, lalu **Alasan**, lalu **Konsekuensi untuk kode**.
 
 ## ADR-003 — Stack desktop
 
-- **Keputusan:** Tauri 2 + Rust (edition 2024) + Svelte 5 + SvelteKit dengan `adapter-static` (SPA, `ssr = false`, `prerender = false` kecuali root). TypeScript strict.
+- **Keputusan:** Tauri 2 + Rust (edition 2024) + Svelte 5 + SvelteKit dengan `adapter-static` (SPA: `ssr = false` dan `prerender = true` di root `+layout.ts`; konfigurasi adapter ada di `vite.config.ts` karena SvelteKit 3 tidak memakai `svelte.config.js`). TypeScript strict.
 - **Alasan:** Sesuai baseline PRD/SRS. SvelteKit memberi routing bawaan. adapter-static menghasilkan aset statis yang dibungkus Tauri tanpa server Node.
 - **Konsekuensi:** Tidak boleh ada `+page.server.ts`, `+server.ts`, atau form actions. Semua data lewat Tauri IPC.
 
@@ -111,12 +111,14 @@ Format: **Keputusan**, lalu **Alasan**, lalu **Konsekuensi untuk kode**.
 | tauri-plugin-autostart / notification / single-instance | 2.7 / 2.8 / 2.5 |
 | svelte | 5.60.x |
 | @sveltejs/kit / adapter-static | 3.5.x / 4.0.x |
-| vite / typescript | 8.4.x / 7.0.x |
+| vite / typescript | 8.4.x / 6.0.x |
 | @lucide/svelte | 1.88.x |
 | rusqlite | 0.43.x |
 | keyring | 4.2.x |
 | rmcp | 3.12.x (dikunci exact di T-090) |
 | tokio / serde / thiserror / tracing / uuid / jiff | 1.54 / 1.0 / 2.0 / 0.1 / 1.29 / 1.1 |
 | tauri-plugin-dialog / csv / sha2 | 2.9 / 1.4 / 0.11 |
+
+TypeScript tetap 6.0.x sampai svelte-check mendukung 7.x (SvelteKit 3.5 sudah menerima ^7.1). Upgrade lewat PR khusus.
 
 - **Package manager:** pnpm untuk frontend dan cargo untuk Rust. Toolchain Rust stable dikunci lewat `rust-toolchain.toml`.

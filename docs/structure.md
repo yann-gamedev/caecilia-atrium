@@ -45,7 +45,7 @@ caecilia-atrium/
 │
 ├── apps/
 │   ├── desktop/                  # (T-002, T-003) SvelteKit + Tauri
-│   │   ├── package.json  svelte.config.js  vite.config.ts  tsconfig.json
+│   │   ├── package.json  vite.config.ts  tsconfig.json   # SvelteKit 3: konfigurasi kit di vite.config.ts (tanpa svelte.config.js)
 │   │   ├── static/fonts/         # Inter Variable woff2 (ADR-016)
 │   │   ├── src/
 │   │   │   ├── app.html  app.css           # import tokens.css

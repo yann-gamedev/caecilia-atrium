@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/*"]
+members = ["crates/*", "apps/desktop/src-tauri"]
 
 [workspace.package]
 version = "0.1.0"
@@ -16,6 +16,8 @@ tracing = "0.1"
 uuid = { version = "1.29", features = ["v7", "serde"] }
 jiff = "1.1"
 tokio = "1.54"
+tauri = "2.13"
+tauri-build = "2.8"   # versi pasangan tauri 2.13
 
 # Crate internal
 atrium-core = { path = "crates/atrium-core" }

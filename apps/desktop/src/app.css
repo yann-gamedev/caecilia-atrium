@@ -1,0 +1,15 @@
+/* Base CSS minimal. Token warna, @font-face Inter, dan base style lengkap dibuat di T-030. */
+:root {
+  font-family: 'Inter Variable', 'Segoe UI Variable', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
