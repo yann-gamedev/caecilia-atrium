@@ -13,6 +13,7 @@ Satu baris per tugas yang selesai. Tulis apa adanya, termasuk angka yang tidak m
 | T-005 | 2026-12-07 | GitHub Actions menjalankan pemeriksaan Rust dan frontend di Windows untuk push dan PR ke `main`, dengan cache Cargo dan pnpm | [CI Windows lulus di PR #1](https://github.com/yann-gamedev/caecilia-atrium/actions/runs/47852293101) | Checkout mempertahankan LF agar Prettier lulus |
 | T-006 | 2026-12-07 | Plugin single-instance Tauri memulihkan dan memfokuskan jendela `main` saat aplikasi dijalankan lagi | Dua kali menjalankan executable release menyisakan 1 proses. Proses kedua keluar dengan kode 0 dan jendela pertama kembali mendapat fokus | Plugin terkunci di 2.5.5. Format, Clippy, dan test Rust lulus |
 | T-007 | 2026-12-07 | Ikon tray Windows menyediakan aksi dashboard, pengaturan, dan keluar | Menu native berisi 5 entri, Sinkronkan Sekarang nonaktif, dan Keluar berakhir dengan kode 0 | Gemini mengimplementasikan tray. Codex memperbaiki aktivasi single-instance saat startup dan memverifikasi 4 peluncuran ulang cepat |
+| T-008 | 2026-12-08 | Menutup jendela utama menyembunyikan dashboard ke tray. Menu Keluar tetap mengakhiri aplikasi | Uji release Windows lulus. Ikon tray dan proses bertahan saat jendela ditutup. Keluar menghentikan aplikasi dan 6 proses WebView2 miliknya | Gemini mengimplementasikan lifecycle dan 3 unit test. Codex meninjau kode dan memverifikasi perilaku Windows |
 
 ## Temuan
 
