@@ -71,7 +71,7 @@ pub(crate) fn request_main_window<R: Runtime>(
     // WebView2 dapat deadlock jika dibuat langsung dari callback native Windows.
     tauri::async_runtime::spawn_blocking(move || match ensure_main_window(&app) {
         Ok(()) => after_open(&app),
-        Err(error) => eprintln!("Caecilia Atrium gagal membuka dashboard: {error}"),
+        Err(_) => tracing::error!(error_code = "WINDOW_OPEN_FAILED", "Dashboard gagal dibuka"),
     });
 }
 

@@ -47,7 +47,7 @@ Total: **96 tugas** (Phase 0: 39, Phase 1: 57).
 
 | | ID | Tugas | Ukuran | Butuh |
 |---|---|---|---|---|
-| [ ] | [T-010](T-010.md) | Setup tracing ke file | S | T-003 |
+| [x] | [T-010](T-010.md) | Setup tracing ke file | S | T-003 |
 | [ ] | [T-011](T-011.md) | Layer redaction log | S | T-010 |
 
 ### 0D · Secret & Database

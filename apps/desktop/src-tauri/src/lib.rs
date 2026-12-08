@@ -46,6 +46,7 @@ pub fn run() -> tauri::Result<()> {
     let minimized = lifecycle::should_start_minimized();
     app.run(move |app, event| {
         if matches!(event, RunEvent::Ready) {
+            tracing::info!(start_minimized = minimized, "Aplikasi siap");
             let activation_requested =
                 startup.fetch_or(READY, Ordering::Relaxed) & ACTIVATION_REQUESTED != 0;
             if !minimized || activation_requested {
