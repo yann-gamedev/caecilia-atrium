@@ -17,6 +17,7 @@ Satu baris per tugas yang selesai. Tulis apa adanya, termasuk angka yang tidak m
 | T-009 | 2026-12-08 | Startup `--minimized` hanya mengaktifkan tray dan menunda WebView2 sampai dashboard diminta | Uji release mencatat 0 proses WebView2 milik aplikasi selama 3 detik sebelum aktivasi. Startup biasa, klik tray, dan peluncuran kedua membuka dashboard | Gemini mengimplementasikan fitur. Codex memperbaiki regresi tutup-ke-tray pada window yang dibuat saat runtime. 11 unit test lulus |
 | T-010 | 2026-12-08 | Tracing menulis log JSON harian ke `%LOCALAPPDATA%/CaeciliaAtrium/logs` dengan level yang dapat diatur | Uji Windows mempertahankan 7 file, mencatat 0 byte stdout dan stderr pada release, serta memverifikasi stderr debug dan `ATRIUM_LOG=warn` | Codex mengambil alih karena kuota Gemini. Format, Clippy, dan 13 unit test lulus |
 | T-011 | 2026-12-08 | Formatter menyamarkan nilai field sensitif pada event dan span sebelum log JSON ditulis | 15 unit test lulus. Uji executable Windows memverifikasi output file, stderr debug, dan konsol release | Field biasa seperti `request_id` tetap utuh. Perbandingan nama mengabaikan kapitalisasi dan mencakup akhiran `_token` dan `_key` |
+| T-012 | 2026-12-08 | Crate `atrium-secrets` menyediakan penyimpanan biner di Windows Credential Manager dan penyimpanan uji dalam memori | 18 unit test workspace lulus. Uji terpisah Windows berhasil menulis, membaca, menimpa, dan menghapus kredensial sintetis | `SecretBytes` dibersihkan saat dilepas dan Debug selalu menampilkan `SecretBytes(***)` |
 
 ## Temuan
 
