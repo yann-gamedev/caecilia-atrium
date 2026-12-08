@@ -23,7 +23,8 @@ fn apply_key(connection: &Connection, key: &[u8; 32]) -> Result<()> {
     let mut raw_key = Zeroizing::new([0_u8; 67]);
     raw_key[0] = b'x';
     raw_key[1] = b'\'';
-    for (&byte, hex) in key.iter().zip(raw_key[2..66].chunks_exact_mut(2)) {
+    let (hex_pairs, _) = raw_key[2..66].as_chunks_mut::<2>();
+    for (&byte, hex) in key.iter().zip(hex_pairs) {
         hex[0] = HEX[usize::from(byte >> 4)];
         hex[1] = HEX[usize::from(byte & 0x0f)];
     }
