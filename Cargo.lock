@@ -244,6 +244,8 @@ name = "atrium-db"
 version = "0.1.0"
 dependencies = [
  "atrium-core",
+ "atrium-secrets",
+ "getrandom 0.4.4",
  "rusqlite",
  "tempfile",
  "thiserror 2.0.21",
