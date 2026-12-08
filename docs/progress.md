@@ -14,6 +14,7 @@ Satu baris per tugas yang selesai. Tulis apa adanya, termasuk angka yang tidak m
 | T-006 | 2026-12-07 | Plugin single-instance Tauri memulihkan dan memfokuskan jendela `main` saat aplikasi dijalankan lagi | Dua kali menjalankan executable release menyisakan 1 proses. Proses kedua keluar dengan kode 0 dan jendela pertama kembali mendapat fokus | Plugin terkunci di 2.5.5. Format, Clippy, dan test Rust lulus |
 | T-007 | 2026-12-07 | Ikon tray Windows menyediakan aksi dashboard, pengaturan, dan keluar | Menu native berisi 5 entri, Sinkronkan Sekarang nonaktif, dan Keluar berakhir dengan kode 0 | Gemini mengimplementasikan tray. Codex memperbaiki aktivasi single-instance saat startup dan memverifikasi 4 peluncuran ulang cepat |
 | T-008 | 2026-12-08 | Menutup jendela utama menyembunyikan dashboard ke tray. Menu Keluar tetap mengakhiri aplikasi | Uji release Windows lulus. Ikon tray dan proses bertahan saat jendela ditutup. Keluar menghentikan aplikasi dan 6 proses WebView2 miliknya | Gemini mengimplementasikan lifecycle dan 3 unit test. Codex meninjau kode dan memverifikasi perilaku Windows |
+| T-009 | 2026-12-08 | Startup `--minimized` hanya mengaktifkan tray dan menunda WebView2 sampai dashboard diminta | Uji release mencatat 0 proses WebView2 milik aplikasi selama 3 detik sebelum aktivasi. Startup biasa, klik tray, dan peluncuran kedua membuka dashboard | Gemini mengimplementasikan fitur. Codex memperbaiki regresi tutup-ke-tray pada window yang dibuat saat runtime. 11 unit test lulus |
 
 ## Temuan
 

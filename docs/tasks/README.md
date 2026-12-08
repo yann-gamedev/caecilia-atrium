@@ -41,7 +41,7 @@ Total: **96 tugas** (Phase 0: 39, Phase 1: 57).
 | [x] | [T-006](T-006.md) | Single instance | S | T-003 |
 | [x] | [T-007](T-007.md) | Ikon tray + menu | S | T-006 |
 | [x] | [T-008](T-008.md) | Tutup window = sembunyi ke tray | S | T-007 |
-| [ ] | [T-009](T-009.md) | Start minimized tanpa membuat WebView | S | T-008 |
+| [x] | [T-009](T-009.md) | Start minimized tanpa membuat WebView | S | T-008 |
 
 ### 0C · Logging
 
