@@ -5,22 +5,13 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU8, Ordering};
 
-use tauri::{AppHandle, Manager, RunEvent, Runtime};
+use tauri::RunEvent;
 
 mod lifecycle;
 mod tray;
 
 /// Label window utama aplikasi.
 pub(crate) const MAIN_WINDOW_LABEL: &str = "main";
-
-/// Memulihkan dan memfokuskan window utama aplikasi.
-pub(crate) fn show_and_focus_main_window<R: Runtime>(app: &AppHandle<R>) {
-    if let Some(window) = app.get_webview_window(MAIN_WINDOW_LABEL) {
-        let _ = window.show();
-        let _ = window.unminimize();
-        let _ = window.set_focus();
-    }
-}
 
 /// Menjalankan aplikasi Tauri beserta tray dan lifecycle window utama.
 ///
@@ -41,7 +32,7 @@ pub fn run() -> tauri::Result<()> {
                 if single_instance_startup.fetch_or(ACTIVATION_REQUESTED, Ordering::Relaxed) & READY
                     != 0
                 {
-                    show_and_focus_main_window(app);
+                    lifecycle::request_main_window(app, |_| {});
                 }
             },
         ))
@@ -52,11 +43,14 @@ pub fn run() -> tauri::Result<()> {
         .on_window_event(lifecycle::handle_window_event)
         .build(tauri::generate_context!())?;
 
+    let minimized = lifecycle::should_start_minimized();
     app.run(move |app, event| {
-        if matches!(event, RunEvent::Ready)
-            && startup.fetch_or(READY, Ordering::Relaxed) & ACTIVATION_REQUESTED != 0
-        {
-            show_and_focus_main_window(app);
+        if matches!(event, RunEvent::Ready) {
+            let activation_requested =
+                startup.fetch_or(READY, Ordering::Relaxed) & ACTIVATION_REQUESTED != 0;
+            if !minimized || activation_requested {
+                lifecycle::request_main_window(app, |_| {});
+            }
         }
     });
     Ok(())
