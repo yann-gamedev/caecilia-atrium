@@ -3,4 +3,5 @@
 //! SQL hanya boleh ada di `src/repo/`.
 
 pub mod connection;
+pub mod paths;
 mod repo;

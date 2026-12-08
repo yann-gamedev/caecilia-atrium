@@ -4,10 +4,28 @@ use std::{
     time::{Duration, Instant},
 };
 
-use atrium_db::connection::open_encrypted;
+use atrium_db::connection::{load_or_create_key, open_encrypted};
+use atrium_secrets::MemoryStore;
 
 #[path = "../src/repo/sqlcipher_test_fixture.rs"]
 mod fixture;
+
+#[test]
+fn each_encrypted_connection_has_the_application_settings() -> Result<(), Box<dyn std::error::Error>>
+{
+    let directory = tempfile::tempdir()?;
+    let path = directory.path().join("configured.db");
+    let store = MemoryStore::default();
+    let key = load_or_create_key(&store)?;
+    let writer = open_encrypted(&path, key.as_bytes().try_into()?)?;
+    let reader_key = load_or_create_key(&store)?;
+    let reader = open_encrypted(&path, reader_key.as_bytes().try_into()?)?;
+
+    for connection in [&writer, &reader] {
+        fixture::check_connection_settings(connection)?;
+    }
+    Ok(())
+}
 
 #[test]
 fn encrypted_database_reopens_only_with_the_correct_key() -> Result<(), Box<dyn std::error::Error>>

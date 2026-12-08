@@ -8,6 +8,8 @@ publish.workspace = true
 
 [dependencies]
 atrium-core.workspace = true
+atrium-secrets = { path = "../atrium-secrets" }
+getrandom = "0.4"
 rusqlite = { version = "~0.43", features = ["bundled-sqlcipher-vendored-openssl", "backup"] }
 thiserror.workspace = true
 tracing.workspace = true
