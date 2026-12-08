@@ -55,7 +55,7 @@ Total: **96 tugas** (Phase 0: 39, Phase 1: 57).
 | | ID | Tugas | Ukuran | Butuh |
 |---|---|---|---|---|
 | [x] | [T-012](T-012.md) | Crate atrium-secrets | S | T-001 |
-| [ ] | [T-013](T-013.md) | Spike SQLCipher | M | T-001 |
+| [x] | [T-013](T-013.md) | Spike SQLCipher | M | T-001 |
 | [ ] | [T-014](T-014.md) | Koneksi DB aplikasi | S | T-012, T-013 |
 | [ ] | [T-015](T-015.md) | Migration runner | S | T-014 |
 | [ ] | [T-016](T-016.md) | Validasi checksum migrasi | S | T-015 |
