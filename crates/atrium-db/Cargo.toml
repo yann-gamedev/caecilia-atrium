@@ -10,7 +10,9 @@ publish.workspace = true
 atrium-core.workspace = true
 atrium-secrets = { path = "../atrium-secrets" }
 getrandom = "0.4"
+jiff.workspace = true
 rusqlite = { version = "~0.43", features = ["bundled-sqlcipher-vendored-openssl", "backup"] }
+sha2 = "0.11"
 thiserror.workspace = true
 tracing.workspace = true
 zeroize = "1"
