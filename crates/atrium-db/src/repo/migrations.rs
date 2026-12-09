@@ -1,6 +1,6 @@
 //! SQL untuk runner migrasi. Semua nilai metadata memakai bind parameter.
 
-use rusqlite::{Connection, OptionalExtension, Result, Transaction, params};
+use rusqlite::{Connection, Result, Transaction, params};
 
 /// DDL `schema_migrations`, identik dengan definisi di `0001_init.sql`.
 const CREATE_SCHEMA_MIGRATIONS: &str = "CREATE TABLE IF NOT EXISTS schema_migrations (
@@ -22,17 +22,6 @@ pub(crate) struct AppliedRow {
 pub(crate) fn ensure_table(transaction: &Transaction<'_>) -> Result<()> {
     transaction.execute(CREATE_SCHEMA_MIGRATIONS, [])?;
     Ok(())
-}
-
-pub(crate) fn is_applied(transaction: &Transaction<'_>, version: i64) -> Result<bool> {
-    transaction
-        .query_row(
-            "SELECT 1 FROM schema_migrations WHERE version = ?1",
-            [version],
-            |_| Ok(()),
-        )
-        .optional()
-        .map(|row| row.is_some())
 }
 
 /// Jalankan isi file migrasi tepercaya yang di-embed saat kompilasi.
@@ -78,6 +67,18 @@ pub(crate) mod test_support {
     pub(crate) const CREATE_PROBE_TABLE: &str = "CREATE TABLE a (id INTEGER PRIMARY KEY) STRICT;";
     pub(crate) const BROKEN_MIGRATION: &str =
         "CREATE TABLE b (id INTEGER PRIMARY KEY) STRICT; INSERT INTO missing VALUES (1);";
+
+    pub(crate) fn set_checksum(
+        connection: &Connection,
+        version: i64,
+        checksum: &str,
+    ) -> Result<()> {
+        connection.execute(
+            "UPDATE schema_migrations SET checksum = ?1 WHERE version = ?2",
+            rusqlite::params![checksum, version],
+        )?;
+        Ok(())
+    }
 
     pub(crate) fn user_table_count(connection: &Connection) -> Result<i64> {
         connection.query_row(
