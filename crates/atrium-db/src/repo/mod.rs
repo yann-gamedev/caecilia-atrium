@@ -1,4 +1,6 @@
 pub(crate) mod migrations;
+#[cfg(test)]
+pub(crate) mod writer_test;
 
 use std::time::Duration;
 

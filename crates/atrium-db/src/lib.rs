@@ -6,3 +6,4 @@ pub mod connection;
 pub mod migrate;
 pub mod paths;
 mod repo;
+pub mod writer;
