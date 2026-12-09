@@ -58,7 +58,7 @@ Total: **96 tugas** (Phase 0: 39, Phase 1: 57).
 | [x] | [T-013](T-013.md) | Spike SQLCipher | M | T-001 |
 | [x] | [T-014](T-014.md) | Koneksi DB aplikasi | S | T-012, T-013 |
 | [x] | [T-015](T-015.md) | Migration runner | S | T-014 |
-| [ ] | [T-016](T-016.md) | Validasi checksum migrasi | S | T-015 |
+| [x] | [T-016](T-016.md) | Validasi checksum migrasi | S | T-015 |
 | [ ] | [T-017](T-017.md) | Writer thread | S | T-015 |
 | [ ] | [T-018](T-018.md) | Reader pool | S | T-017 |
 

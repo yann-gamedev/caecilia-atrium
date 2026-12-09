@@ -45,6 +45,9 @@ pub const MIGRATIONS: &[Migration] = &[Migration {
 /// Kegagalan menjalankan migrasi.
 #[derive(Debug, Error)]
 pub enum MigrationError {
+    /// Checksum tersimpan berbeda atau versi tidak dikenal oleh build ini.
+    #[error("MIGRATION_CHECKSUM_MISMATCH pada versi {version}")]
+    ChecksumMismatch { version: i64 },
     #[error("Migrasi {name} gagal diterapkan")]
     Apply {
         name: &'static str,
@@ -62,22 +65,19 @@ pub struct MigrationReport {
     pub applied: Vec<i64>,
 }
 
-/// Terapkan semua migrasi yang belum tercatat di `schema_migrations`.
+/// Validasi riwayat dan terapkan migrasi yang belum tercatat di `schema_migrations`.
 ///
 /// Koneksi harus sudah dibuka lewat [`crate::connection::open_encrypted`].
 /// Aman dipanggil berulang dan dari dua koneksi sekaligus.
 ///
 /// # Errors
-/// Mengembalikan error bila SQLite gagal; migrasi yang gagal di-rollback utuh
-/// dan migrasi sebelumnya tetap tercatat.
+/// Mengembalikan error jika checksum berubah, versi tidak dikenal, atau SQLite
+/// gagal. Migrasi yang gagal di-rollback utuh.
 pub fn run(connection: &mut Connection) -> Result<MigrationReport, MigrationError> {
     run_with(connection, MIGRATIONS, utc_now)
 }
 
 /// Daftar migrasi yang sudah tercatat, urut versi.
-///
-/// Titik integrasi T-016: bandingkan `checksum` tiap baris dengan
-/// [`Migration::checksum`] dari [`MIGRATIONS`] sebelum [`run`].
 ///
 /// # Errors
 /// Mengembalikan error bila tabel tidak dapat dibaca.
@@ -109,25 +109,44 @@ fn run_with(
     migrations: &[Migration],
     now: fn() -> String,
 ) -> Result<MigrationReport, MigrationError> {
-    let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
-    repo::ensure_table(&transaction)?;
-    transaction.commit()?;
-
+    let checksums: Vec<_> = migrations.iter().map(Migration::checksum).collect();
     let mut report = MigrationReport::default();
-    for migration in migrations {
-        // IMMEDIATE mengambil writer lock sebelum cek status, sehingga runner
-        // kedua menunggu (busy_timeout) lalu melihat baris yang sudah dicatat.
+    loop {
+        // Validasi dan terapkan satu migrasi di bawah writer lock yang sama.
         let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
-        if repo::is_applied(&transaction, migration.version)? {
-            continue;
+        if report.applied.is_empty() {
+            repo::ensure_table(&transaction)?;
         }
+        let applied = repo::applied(&transaction)?;
+        for row in &applied {
+            let index = migrations
+                .binary_search_by_key(&row.version, |migration| migration.version)
+                .map_err(|_| MigrationError::ChecksumMismatch {
+                    version: row.version,
+                })?;
+            if row.checksum != checksums[index] {
+                return Err(MigrationError::ChecksumMismatch {
+                    version: row.version,
+                });
+            }
+        }
+
+        let pending = migrations.iter().zip(&checksums).find(|(migration, _)| {
+            applied
+                .binary_search_by_key(&migration.version, |row| row.version)
+                .is_err()
+        });
+        let Some((migration, checksum)) = pending else {
+            transaction.commit()?;
+            return Ok(report);
+        };
         let apply = |transaction: &rusqlite::Transaction<'_>| {
             repo::apply_script(transaction, migration.sql)?;
             repo::record(
                 transaction,
                 migration.version,
                 migration.name,
-                &migration.checksum(),
+                checksum,
                 &now(),
             )
         };
@@ -143,7 +162,6 @@ fn run_with(
         );
         report.applied.push(migration.version);
     }
-    Ok(report)
 }
 
 fn checksum(sql: &str) -> String {
@@ -220,6 +238,52 @@ mod tests {
         let mut connection = open(&directory.path().join("atrium.db"))?;
         run(&mut connection)?;
         assert_eq!(inspect::foreign_key_violations(&connection)?, 0);
+        Ok(())
+    }
+
+    #[test]
+    fn modified_checksum_blocks_rerun_and_pending_migrations() -> TestResult {
+        let directory = tempfile::tempdir()?;
+        let mut connection = open(&directory.path().join("atrium.db"))?;
+        run(&mut connection)?;
+        inspect::set_checksum(&connection, 1, "modified")?;
+
+        assert!(matches!(
+            run(&mut connection),
+            Err(MigrationError::ChecksumMismatch { version: 1 })
+        ));
+        let pending = [
+            MIGRATIONS[0],
+            Migration {
+                version: 2,
+                name: "0002_probe",
+                sql: inspect::CREATE_PROBE_TABLE,
+            },
+        ];
+        assert!(matches!(
+            run_with(&mut connection, &pending, FIXED_NOW),
+            Err(MigrationError::ChecksumMismatch { version: 1 })
+        ));
+        assert_eq!(inspect::user_table_count(&connection)?, 33);
+        let applied = applied_migrations(&connection)?;
+        assert_eq!(applied.len(), 1);
+        assert_eq!(applied[0].checksum, "modified");
+        Ok(())
+    }
+
+    #[test]
+    fn unrecognized_applied_version_is_rejected() -> TestResult {
+        let directory = tempfile::tempdir()?;
+        let mut connection = open(&directory.path().join("atrium.db"))?;
+        run(&mut connection)?;
+        let transaction = connection.transaction()?;
+        repo::record(&transaction, 2, "0002_unknown", "unknown", &FIXED_NOW())?;
+        transaction.commit()?;
+
+        assert!(matches!(
+            run(&mut connection),
+            Err(MigrationError::ChecksumMismatch { version: 2 })
+        ));
         Ok(())
     }
 

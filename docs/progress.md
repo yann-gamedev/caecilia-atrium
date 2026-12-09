@@ -21,6 +21,7 @@ Satu baris per tugas yang selesai. Tulis apa adanya, termasuk angka yang tidak m
 | T-013 | 2026-12-08 | Spike SQLCipher membuktikan DB terenkripsi menolak kunci salah dan dapat dibuka ulang dengan raw key 32 byte | Windows x64 MSVC debug dari target bersih sekitar 16m06s. `open_encrypted` 8,34 ms untuk DB baru dan median 0,878 ms untuk 21 kali buka ulang | [CI Windows lulus](https://github.com/yann-gamedev/caecilia-atrium/actions/runs/48041217473). Build lokal memakai Strawberry Perl portable melalui `OPENSSL_SRC_PERL` dan linker melaporkan LNK4099 untuk simbol debug OpenSSL |
 | T-014 | 2026-12-08 | Tambahkan lokasi DB aplikasi, pembuatan dan penggunaan ulang kunci, serta konfigurasi setiap koneksi SQLCipher | 5 tes crate lulus di Windows. Dua koneksi memenuhi kelima pengaturan, dan dua pemanggil serentak menyimpan satu kunci | Kunci lama dengan panjang salah ditolak dan tidak ditimpa |
 | T-015 | 2026-12-09 | Runner menjalankan migrasi SQLCipher berurutan dalam transaksi dan mencatat checksum SHA-256 | DB kosong menghasilkan 33 tabel dan satu catatan versi 1. Rerun, rollback, dua runner serentak, dan cek foreign key lulus | Implementasi Claude ditinjau dan diverifikasi Codex. Checkout SQL memakai LF agar checksum stabil |
+| T-016 | 2026-12-09 | Runner memvalidasi checksum riwayat dalam transaksi sebelum tiap migrasi baru | Tes Windows memastikan checksum berubah dan versi asing ditolak sebelum skema berubah. Seluruh tes workspace lulus | Codex mengimplementasikan validasi. Review Claude selesai tanpa temuan bug |
 
 ## Temuan
 
