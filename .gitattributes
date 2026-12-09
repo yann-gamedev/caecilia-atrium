@@ -1,0 +1,2 @@
+# Migrasi di-hash SHA-256 (schema_migrations.checksum); paksa LF agar checksum sama di semua mesin.
+contracts/db/migrations/*.sql text eol=lf

@@ -1,3 +1,5 @@
+pub(crate) mod migrations;
+
 use std::time::Duration;
 
 use rusqlite::{Connection, Error, Result, ffi};
