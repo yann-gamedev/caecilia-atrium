@@ -25,6 +25,10 @@ pub fn configure(connection: &Connection) -> Result<()> {
     connection.pragma_update(None, "trusted_schema", false)
 }
 
+pub(crate) fn restrict_reader(connection: &Connection) -> Result<()> {
+    connection.pragma_update(None, "query_only", true)
+}
+
 pub(crate) fn verify_schema(connection: &Connection) -> Result<()> {
     connection.query_row("SELECT count(*) FROM sqlite_master", [], |row| {
         row.get::<_, i64>(0)

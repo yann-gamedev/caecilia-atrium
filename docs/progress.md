@@ -23,6 +23,7 @@ Satu baris per tugas yang selesai. Tulis apa adanya, termasuk angka yang tidak m
 | T-015 | 2026-12-09 | Runner menjalankan migrasi SQLCipher berurutan dalam transaksi dan mencatat checksum SHA-256 | DB kosong menghasilkan 33 tabel dan satu catatan versi 1. Rerun, rollback, dua runner serentak, dan cek foreign key lulus | Implementasi Claude ditinjau dan diverifikasi Codex. Checkout SQL memakai LF agar checksum stabil |
 | T-016 | 2026-12-09 | Runner memvalidasi checksum riwayat dalam transaksi sebelum tiap migrasi baru | Tes Windows memastikan checksum berubah dan versi asing ditolak sebelum skema berubah. Seluruh tes workspace lulus | Codex mengimplementasikan validasi. Review Claude selesai tanpa temuan bug |
 | T-017 | 2026-12-09 | Satu writer thread menjalankan setiap job dalam transaksi IMMEDIATE dan mengembalikan hasil melalui Tokio oneshot | 1.000 write dari 8 task tersimpan tanpa SQLITE_BUSY, dan transaksi yang gagal di-rollback | Build pertama 18 menit 45 detik karena kompilasi ulang OpenSSL dan SQLCipher. Format, Clippy, dan tes workspace lulus |
+| T-018 | 2026-12-10 | Db berbagi writer dan pool dua koneksi pembaca query-only dengan antrean Tokio | Read melihat data yang sudah di-commit saat transaksi write tidur 500 ms. Empat read tambahan selesai setelah menunggu dua slot aktif | 40 tes workspace lulus. Build tes Windows 1 menit 57 detik dengan cache native |
 
 ## Temuan
 
