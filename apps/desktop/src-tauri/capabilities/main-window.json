@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main-window",
+  "description": "Izinkan jendela utama membaca informasi aplikasi.",
+  "windows": ["main"],
+  "permissions": ["allow-app-get-info"]
+}

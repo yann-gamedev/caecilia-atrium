@@ -5,9 +5,13 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU8, Ordering};
 
-use tauri::RunEvent;
+use tauri::{Manager, RunEvent};
 
+use crate::state::AppState;
+
+mod commands;
 mod lifecycle;
+mod state;
 mod tray;
 
 /// Label window utama aplikasi.
@@ -36,8 +40,15 @@ pub fn run() -> tauri::Result<()> {
                 }
             },
         ))
+        .manage(AppState::default())
+        .invoke_handler(tauri::generate_handler![commands::app::app_get_info])
         .setup(|app| {
             tray::setup(app.handle())?;
+            let handle = app.handle().clone();
+            tauri::async_runtime::spawn(async move {
+                // Mulai juga saat start minimized, tanpa menunggu WebView pertama.
+                let _ = handle.state::<AppState>().database().await;
+            });
             Ok(())
         })
         .on_window_event(lifecycle::handle_window_event)
