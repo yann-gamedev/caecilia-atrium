@@ -26,6 +26,7 @@ Satu baris per tugas yang selesai. Tulis apa adanya, termasuk angka yang tidak m
 | T-018 | 2026-12-10 | Db berbagi writer dan pool dua koneksi pembaca query-only dengan antrean Tokio | Read melihat data yang sudah di-commit saat transaksi write tidur 500 ms. Empat read tambahan selesai setelah menunggu dua slot aktif | 40 tes workspace lulus. Build tes Windows 1 menit 57 detik dengan cache native |
 | T-019 | 2026-12-10 | Tambahkan AppError dan respons galat IPC dengan pesan baku Bahasa Indonesia | 16 kode sesuai kontrak. Tiga tes serialisasi baru dan 43 tes workspace lulus | DB_LOCKED ditandai dapat dicoba ulang secara default |
 | T-020 | 2026-12-12 | Tauri membuka dan memigrasikan SQLCipher saat startup, menyimpan hasilnya di state, lalu melayani `app_get_info` | 56 tes Rust lulus. WebView2 mengembalikan versi 0.1.0 dan skema 1, pulih saat penyimpanan kunci tersedia lagi, dan menolak DB rusak tanpa membocorkan SQL | `cargo check` pertama 17 menit 8 detik karena kompilasi ulang OpenSSL dan SQLCipher. Build desktop 14 menit 10 detik termasuk antrean Cargo |
+| T-021 | 2026-12-12 | Klien IPC membungkus `invoke`, menyediakan `getInfo()`, dan mengubah galat di luar kontrak menjadi `ApiError` dengan pesan aman | 23 tes klien, 24 tes frontend total, dan 56 tes Rust lulus | WebView2 menguji sukses, penyimpanan kunci terputus lalu pulih, dan DB rusak tanpa API global |
 
 ## Temuan
 
