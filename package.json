@@ -3,7 +3,7 @@
   "private": true,
   "packageManager": "pnpm@9.15.4",
   "scripts": {
-    "dev": "pnpm -C apps/desktop tauri dev",
+    "dev": "pnpm -C apps/desktop tauri dev --config src-tauri/tauri.dev.conf.json",
     "build": "pnpm -C apps/desktop tauri build",
     "check": "pnpm -C apps/desktop check"
   }

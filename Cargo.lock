@@ -261,6 +261,8 @@ dependencies = [
 name = "atrium-desktop"
 version = "0.1.0"
 dependencies = [
+ "atrium-core",
+ "atrium-db",
  "serde",
  "serde_json",
  "tauri",
@@ -269,6 +271,7 @@ dependencies = [
  "tracing",
  "tracing-appender",
  "tracing-subscriber",
+ "uuid",
 ]
 
 [[package]]

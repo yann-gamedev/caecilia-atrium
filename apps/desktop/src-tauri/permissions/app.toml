@@ -1,0 +1,4 @@
+[[permission]]
+identifier = "allow-app-get-info"
+description = "Membaca versi aplikasi, versi skema, dan direktori data."
+commands.allow = ["app_get_info"]
