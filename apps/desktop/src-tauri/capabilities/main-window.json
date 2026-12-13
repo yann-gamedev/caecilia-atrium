@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "main-window",
-  "description": "Izinkan jendela utama membaca informasi aplikasi.",
+  "description": "Izin jendela utama: fitur inti Tauri dan command aplikasi yang terdaftar di build.rs.",
   "windows": ["main"],
-  "permissions": ["allow-app-get-info"]
+  "permissions": ["core:default", "allow-app-get-info"]
 }
