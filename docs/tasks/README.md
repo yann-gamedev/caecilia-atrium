@@ -68,7 +68,7 @@ Total: **96 tugas** (Phase 0: 39, Phase 1: 57).
 |---|---|---|---|---|
 | [x] | [T-019](T-019.md) | AppError + ErrorCode | S | T-001 |
 | [x] | [T-020](T-020.md) | State Tauri + command app_get_info | M | T-009, T-016, T-018, T-019, T-011 |
-| [ ] | [T-021](T-021.md) | lib/api/client.ts | S | T-020, T-004 |
+| [x] | [T-021](T-021.md) | lib/api/client.ts | S | T-020, T-004 |
 | [ ] | [T-022](T-022.md) | Capability allowlist command | S | T-020 |
 | [ ] | [T-023](T-023.md) | app_get_status + layar error startup | S | T-021, T-022 |
 
