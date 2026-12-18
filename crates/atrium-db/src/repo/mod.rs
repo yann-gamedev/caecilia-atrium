@@ -1,4 +1,5 @@
 pub(crate) mod migrations;
+mod settings;
 #[cfg(test)]
 pub(crate) mod writer_test;
 

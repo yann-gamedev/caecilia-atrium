@@ -76,7 +76,7 @@ Total: **96 tugas** (Phase 0: 39, Phase 1: 57).
 
 | | ID | Tugas | Ukuran | Butuh |
 |---|---|---|---|---|
-| [ ] | [T-024](T-024.md) | Repo app_settings | S | T-018 |
+| [x] | [T-024](T-024.md) | Repo app_settings | S | T-018 |
 | [ ] | [T-025](T-025.md) | Service + command settings | S | T-024, T-022 |
 | [ ] | [T-026](T-026.md) | Tema diterapkan sebelum paint pertama | S | T-025, T-009 |
 | [ ] | [T-027](T-027.md) | Autostart | S | T-025 |

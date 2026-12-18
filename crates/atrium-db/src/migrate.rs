@@ -176,7 +176,7 @@ fn checksum(sql: &str) -> String {
 }
 
 /// Waktu sekarang sebagai RFC 3339 UTC presisi detik, misalnya `2026-11-23T07:30:00Z`.
-fn utc_now() -> String {
+pub(crate) fn utc_now() -> String {
     format!("{:.0}", jiff::Timestamp::now())
 }
 
