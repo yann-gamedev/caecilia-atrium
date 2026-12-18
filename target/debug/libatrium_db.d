@@ -1,1 +1,0 @@
-C:\Users\Christian\Documents\Public\caecilia-atrium\target\debug\libatrium_db.rlib: C:\Users\Christian\Documents\Public\caecilia-atrium\crates\atrium-core\src\lib.rs C:\Users\Christian\Documents\Public\caecilia-atrium\crates\atrium-db\src\lib.rs
