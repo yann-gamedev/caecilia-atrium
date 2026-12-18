@@ -8,7 +8,7 @@
 //
 // Command yang ada di `generate_handler!` tetapi tidak diizinkan capability
 // ditolak oleh Tauri saat dipanggil.
-const APP_COMMANDS: &[&str] = &["app_get_info"];
+const APP_COMMANDS: &[&str] = &["app_get_info", "app_get_status"];
 
 fn main() {
     tauri_build::try_build(
