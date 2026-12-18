@@ -67,6 +67,8 @@ pnpm build                       # build installer
 
 Daftar lengkapnya ada di `docs/structure.md` §5.
 
+**Ruang disk terbatas.** Baca `docs/build-cache.md` sebelum menghapus `target/` atau menjalankan `cargo clean`. Setelah build, bersihkan `target/` secara selektif sesuai aturan di file itu.
+
 ## Glosarium singkat
 
 - **Minor unit:** satuan terkecil mata uang (IDR exponent 0, USD exponent 2).
