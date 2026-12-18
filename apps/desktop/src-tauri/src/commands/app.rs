@@ -1,4 +1,4 @@
-use atrium_core::error::AppErrorDTO;
+use atrium_core::error::{AppErrorDTO, ErrorCode};
 use serde::Serialize;
 use tauri::{AppHandle, State};
 
@@ -29,10 +29,81 @@ pub(crate) async fn app_get_info(
     .await
 }
 
+#[derive(Serialize, Debug, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum DbStatus {
+    Ok,
+    Locked,
+    Error,
+}
+
+impl DbStatus {
+    fn from_open_error(error: Option<ErrorCode>) -> Self {
+        match error {
+            None => Self::Ok,
+            Some(ErrorCode::DbLocked) => Self::Locked,
+            Some(_) => Self::Error,
+        }
+    }
+}
+
+#[derive(Serialize)]
+pub(crate) struct AppStatus {
+    db: DbStatus,
+    // `ModuleStatusDTO` dibuat bersama status modul; sampai saat itu daftar ini selalu kosong.
+    modules: [(); 0],
+}
+
+/// Status startup untuk layar error. DB yang gagal dibuka dilaporkan sebagai
+/// status, bukan galat IPC, agar frontend tetap bisa menampilkan layar error.
+#[tauri::command]
+pub(crate) async fn app_get_status(state: State<'_, AppState>) -> Result<AppStatus, AppErrorDTO> {
+    run_command("app_get_status", async {
+        let database = state.database().await;
+        Ok(AppStatus {
+            db: DbStatus::from_open_error(database.err().map(|error| error.code())),
+            modules: [],
+        })
+    })
+    .await
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn db_status_maps_open_result() {
+        assert_eq!(DbStatus::from_open_error(None), DbStatus::Ok);
+        assert_eq!(
+            DbStatus::from_open_error(Some(ErrorCode::DbLocked)),
+            DbStatus::Locked
+        );
+        for code in [
+            ErrorCode::DbUnavailable,
+            ErrorCode::MigrationChecksumMismatch,
+            ErrorCode::SecretStoreUnavailable,
+            ErrorCode::Internal,
+        ] {
+            assert_eq!(DbStatus::from_open_error(Some(code)), DbStatus::Error);
+        }
+    }
+
+    #[test]
+    fn app_status_matches_contract_shape() {
+        for (db, expected) in [
+            (DbStatus::Ok, "ok"),
+            (DbStatus::Locked, "locked"),
+            (DbStatus::Error, "error"),
+        ] {
+            let status = AppStatus { db, modules: [] };
+            assert_eq!(
+                serde_json::to_value(status).unwrap(),
+                json!({ "db": expected, "modules": [] })
+            );
+        }
+    }
 
     #[test]
     fn app_info_contains_only_the_three_contract_fields() {
