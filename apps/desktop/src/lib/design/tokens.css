@@ -16,6 +16,7 @@
   --accent: #0071e3;
   --accent-hover: #0062c4;
   --accent-solid: #0071e3;
+  --accent-solid-hover: #0062c4;
   --accent-tint: #e8f1fc;
   --on-accent: #ffffff;
   --positive: #1e8e3e;
@@ -54,6 +55,7 @@
   --accent: #0a84ff;
   --accent-hover: #3395ff;
   --accent-solid: #0071e3;
+  --accent-solid-hover: #0062c4;
   --accent-tint: #132235;
   --on-accent: #ffffff;
   --positive: #30d158;

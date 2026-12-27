@@ -46,6 +46,7 @@ Semua nilai ada di `apps/desktop/src/lib/design/tokens.css`. Komponen hanya bole
 | `--accent` | `#0071E3` | `#0A84FF` | Item nav aktif, garis chart, teks beraksen |
 | `--accent-hover` | `#0062C4` | `#3395FF` | |
 | `--accent-solid` | `#0071E3` | `#0071E3` | Latar tombol primary, di bawah `--on-accent` |
+| `--accent-solid-hover` | `#0062C4` | `#0062C4` | Latar tombol primary saat hover |
 | `--accent-tint` | `#E8F1FC` | `#132235` | Latar nav aktif, isi area chart, badge info |
 | `--on-accent` | `#FFFFFF` | `#FFFFFF` | Teks di atas `--accent-solid` |
 | `--positive` | `#1E8E3E` | `#30D158` | Income, budget aman |

@@ -34,6 +34,8 @@ const pairs: [text: string, background: string, minimum: number][] = [
   // Hanya untuk placeholder dan sumbu chart.
   ...surfaces.map((surface): [string, string, number] => ['--text-tertiary', surface, 3]),
   ['--on-accent', '--accent-solid', 4.5],
+  ['--on-accent', '--accent-solid-hover', 4.5],
+  ['--negative', '--negative-tint', 4.5],
 ];
 
 it('menghitung rasio acuan WCAG', () => {

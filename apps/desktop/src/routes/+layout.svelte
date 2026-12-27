@@ -2,6 +2,7 @@
   import '../app.css';
   import type { Snippet } from 'svelte';
   import { onMount } from 'svelte';
+  import { page } from '$app/state';
   import { getStartupDbStatus } from '../lib/api/app';
   import StartupError from '../lib/components/StartupError.svelte';
   import { id } from '../lib/i18n/id';
@@ -11,6 +12,9 @@
 
   let db = $state<DbStatus | null>(null);
   let retrying = $state(false);
+
+  // Halaman /dev/* tidak butuh DB, jadi bisa dibuka lewat `vite dev` tanpa Tauri.
+  const isDevPage = $derived(import.meta.env.DEV && page.url.pathname.startsWith('/dev/'));
 
   async function checkStatus() {
     db = await getStartupDbStatus();
@@ -25,7 +29,9 @@
   onMount(checkStatus);
 </script>
 
-{#if db === null}
+{#if isDevPage}
+  {@render children()}
+{:else if db === null}
   <p aria-live="polite">{id.startupError.loading}</p>
 {:else if db === 'ok'}
   {@render children()}
