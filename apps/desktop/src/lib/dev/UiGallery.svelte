@@ -5,6 +5,7 @@
   import Card from '../components/ui/Card.svelte';
   import FeedbackGallery from './FeedbackGallery.svelte';
   import FormGallery from './FormGallery.svelte';
+  import ModalGallery from './ModalGallery.svelte';
 
   const themes = ['light', 'dark'] as const;
   const variants = ['primary', 'secondary', 'ghost', 'danger'] as const;
@@ -49,6 +50,7 @@
 
       <FormGallery />
       <FeedbackGallery />
+      <ModalGallery />
     </div>
   {/each}
 </main>
