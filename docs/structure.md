@@ -55,6 +55,7 @@ caecilia-atrium/
 │   │   │   │   ├── +page.svelte            # Home
 │   │   │   │   ├── finance/  tasks/  calendar/  developer/
 │   │   │   │   ├── ai-usage/  assistant/  devices/  accounts/  settings/
+│   │   │   │   ├── dev/ui/                 # galeri komponen, hanya mode dev (T-033)
 │   │   │   └── lib/
 │   │   │       ├── api/                    # SATU-SATUNYA tempat invoke() dipanggil
 │   │   │       │   ├── client.ts           # wrapper invoke + mapping error
@@ -64,6 +65,7 @@ caecilia-atrium/
 │   │   │       │   ├── ui/                 # primitif: Button, Card, Input, Select, Badge, Dialog, ...
 │   │   │       │   ├── charts/             # SVG: AreaChart, BarChart, ProgressRing
 │   │   │       │   └── <domain>/           # komponen spesifik modul
+│   │   │       ├── dev/                    # isi galeri /dev/ui, tidak ikut ke build produksi
 │   │   │       ├── design/tokens.css       # token dari docs/design-system.md
 │   │   │       ├── stores/                 # state Svelte 5 (.svelte.ts, runes)
 │   │   │       ├── format/                 # formatMoney, formatDate (Asia/Jakarta default)
