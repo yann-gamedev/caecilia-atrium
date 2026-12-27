@@ -109,7 +109,7 @@ Huruf kapital semua (all caps) dan letter-spacing lebar untuk label **tidak dipa
 ```
 
 - Window minimum 1100 × 700. Di bawah 1280px lebar, kolom kanan Home turun ke bawah.
-- Item nav: tinggi 36px, radius 10px, ikon 18px + label. Item aktif memakai latar `--accent-tint`, teks dan ikon `--accent`.
+- Item nav: tinggi 36px, radius 10px, ikon 18px + label. Item aktif memakai latar `--accent-tint`, ikon `--accent`, dan teks `--text` (teks `--accent` di atas tint hanya 4,12:1 di tema terang).
 - Modul yang dinonaktifkan di Settings disembunyikan dari sidebar. Modul Phase 2+ tidak muncul sampai tugasnya ada.
 - TopBar: search membuka command palette (navigasi + cari transaksi/tugas). Di kanan ada indikator status (titik hijau/kuning/merah + tooltip) dan pintasan pengaturan. Tidak ada avatar dan tidak ada lonceng notifikasi palsu.
 - Title bar memakai dekorasi native Windows (tidak custom) agar ringan dan aksesibel.

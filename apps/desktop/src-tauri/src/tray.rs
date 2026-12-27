@@ -107,10 +107,10 @@ fn build_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
 fn handle_menu_event<R: Runtime>(app: &AppHandle<R>, menu_id: &str) {
     match action_for_menu_id(menu_id) {
         Some(TrayAction::OpenDashboard) => {
-            crate::lifecycle::request_main_window(app, |_| {});
+            crate::lifecycle::request_main_window(app, None, |_| {});
         }
         Some(TrayAction::OpenSettings) => {
-            crate::lifecycle::request_main_window(app, |app| {
+            crate::lifecycle::request_main_window(app, Some(ROUTE_SETTINGS), |app| {
                 let _ = app.emit(
                     EVENT_NAVIGATE,
                     NavigatePayload {
@@ -142,7 +142,7 @@ pub(crate) fn setup<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
         })
         .on_tray_icon_event(|tray, event| {
             if is_left_click_release(&event) {
-                crate::lifecycle::request_main_window(tray.app_handle(), |_| {});
+                crate::lifecycle::request_main_window(tray.app_handle(), None, |_| {});
             }
         });
 

@@ -1,5 +1,32 @@
 /** Semua teks UI Bahasa Indonesia, dikelompokkan per area. */
 export const id = {
+  appName: 'Caecilia Atrium',
+  nav: {
+    label: 'Menu utama',
+    home: 'Beranda',
+    finance: 'Keuangan',
+    tasks: 'Tugas',
+    accounts: 'Akun',
+    settings: 'Pengaturan',
+  },
+  topBar: {
+    search: 'Cari',
+    searchHint: 'Cari… Ctrl+K',
+    status: {
+      ok: 'Semua berjalan normal',
+      warning: 'Ada modul yang perlu diperiksa',
+      error: 'Ada yang bermasalah',
+    },
+  },
+  /** Halaman yang isinya belum dibuat. */
+  placeholder: {
+    title: 'Belum tersedia',
+    home: 'Ringkasan harian akan tampil di sini.',
+    finance: 'Transaksi dan anggaran akan tampil di sini.',
+    tasks: 'Daftar tugas akan tampil di sini.',
+    accounts: 'Direktori akun akan tampil di sini.',
+    settings: 'Pengaturan aplikasi akan tampil di sini.',
+  },
   error: {
     internal: 'Terjadi kesalahan pada aplikasi.',
   },
