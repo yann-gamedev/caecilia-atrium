@@ -92,7 +92,7 @@ Total: **96 tugas** (Phase 0: 39, Phase 1: 57).
 
 | | ID | Tugas | Ukuran | Butuh |
 |---|---|---|---|---|
-| [ ] | [T-030](T-030.md) | tokens.css + font + base CSS | S | T-002 |
+| [x] | [T-030](T-030.md) | tokens.css + font + base CSS | S | T-002 |
 | [ ] | [T-031](T-031.md) | Test kontras warna | S | T-030, T-004 |
 | [x] | [T-032](T-032.md) | i18n + format uang/tanggal | S | T-004 |
 | [ ] | [T-033](T-033.md) | Komponen: Button, Card, Badge | S | T-030 |

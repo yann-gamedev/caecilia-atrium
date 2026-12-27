@@ -1,0 +1,119 @@
+/* Token dari docs/design-system.md §2. Satu-satunya tempat hex warna boleh ditulis. */
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #f5f5f7;
+  --surface-sunken: #ededf0;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --border: #e3e3e8;
+  --border-strong: #c7c7cc;
+  --text: #1d1d1f;
+  --text-secondary: #6e6e73;
+  --text-tertiary: #a1a1a6;
+  --accent: #0071e3;
+  --accent-hover: #0062c4;
+  --accent-tint: #e8f1fc;
+  --on-accent: #ffffff;
+  --positive: #1e8e3e;
+  --positive-tint: #e6f4ea;
+  --negative: #d70015;
+  --negative-tint: #fce8e8;
+  --warning: #b25000;
+  --warning-tint: #fff1e0;
+  --focus-ring: #0071e3;
+
+  /* Warna kategori 12% di atas --surface. */
+  --category-1-tint: #e2f0ff;
+  --category-2-tint: #e6f9eb;
+  --category-3-tint: #fff3e2;
+  --category-4-tint: #ffe9e7;
+  --category-5-tint: #f7ebfd;
+  --category-6-tint: #ecfaff;
+  --category-7-tint: #fffae2;
+  --category-8-tint: #f5f1ed;
+
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #0b0c0f;
+  --surface-sunken: #111318;
+  --surface: #17191f;
+  --surface-raised: #1e2129;
+  --border: #262a33;
+  --border-strong: #363b47;
+  --text: #f2f2f5;
+  --text-secondary: #9a9da6;
+  --text-tertiary: #6b6f7a;
+  --accent: #0a84ff;
+  --accent-hover: #3395ff;
+  --accent-tint: #132235;
+  --on-accent: #ffffff;
+  --positive: #30d158;
+  --positive-tint: #12261a;
+  --negative: #ff453a;
+  --negative-tint: #2d1515;
+  --warning: #ff9f0a;
+  --warning-tint: #2d2010;
+  --focus-ring: #0a84ff;
+
+  /* Warna kategori 12% di atas --surface. */
+  --category-1-tint: #15263a;
+  --category-2-tint: #1a2f26;
+  --category-3-tint: #33291c;
+  --category-4-tint: #331e22;
+  --category-5-tint: #2b2138;
+  --category-6-tint: #202f3a;
+  --category-7-tint: #33301c;
+  --category-8-tint: #292728;
+
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+:root {
+  /* Diputar sesuai sortOrder kategori. */
+  --category-1: #0a84ff;
+  --category-2: #30d158;
+  --category-3: #ff9f0a;
+  --category-4: #ff453a;
+  --category-5: #bf5af2;
+  --category-6: #64d2ff;
+  --category-7: #ffd60a;
+  --category-8: #ac8e68;
+
+  --font-sans: 'Inter Variable', 'Segoe UI Variable', system-ui, sans-serif;
+
+  /* Dipakai lewat `font: var(--type-*)`. */
+  --type-hero: 650 34px/40px var(--font-sans);
+  --type-hero-tracking: -0.02em;
+  --type-title: 600 22px/28px var(--font-sans);
+  --type-headline: 600 15px/20px var(--font-sans);
+  --type-body: 400 14px/20px var(--font-sans);
+  --type-body-strong: 550 14px/20px var(--font-sans);
+  --type-caption: 450 12px/16px var(--font-sans);
+  --type-label: 500 13px/18px var(--font-sans);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+
+  --dur-fast: 120ms;
+  --dur: 180ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
