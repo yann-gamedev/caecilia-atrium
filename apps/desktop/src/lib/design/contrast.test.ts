@@ -36,6 +36,11 @@ const pairs: [text: string, background: string, minimum: number][] = [
   ['--on-accent', '--accent-solid', 4.5],
   ['--on-accent', '--accent-solid-hover', 4.5],
   ['--negative', '--negative-tint', 4.5],
+  // Area input: teks, placeholder, dan pesan error di bawahnya.
+  ['--text', '--surface-sunken', 4.5],
+  ['--text-secondary', '--surface-sunken', 3],
+  ['--negative', '--surface', 4.5],
+  ['--negative', '--bg', 4.5],
 ];
 
 it('menghitung rasio acuan WCAG', () => {

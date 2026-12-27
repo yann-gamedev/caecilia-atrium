@@ -3,6 +3,7 @@
   import Badge from '../components/ui/Badge.svelte';
   import Button from '../components/ui/Button.svelte';
   import Card from '../components/ui/Card.svelte';
+  import FormGallery from './FormGallery.svelte';
 
   const themes = ['light', 'dark'] as const;
   const variants = ['primary', 'secondary', 'ghost', 'danger'] as const;
@@ -44,6 +45,8 @@
       </Card>
 
       <Card>Card tanpa header.</Card>
+
+      <FormGallery />
     </div>
   {/each}
 </main>
