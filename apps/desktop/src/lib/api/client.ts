@@ -1,5 +1,5 @@
 import { invoke } from '@tauri-apps/api/core';
-import { internalErrorMessage } from '../i18n/id';
+import { id } from '../i18n/id';
 import { errorCodes, type AppErrorDTO } from '../types/error';
 
 export class ApiError extends Error {
@@ -33,7 +33,7 @@ export async function call<T>(cmd: string, input?: unknown): Promise<T> {
     // Galat di luar kontrak IPC bisa berisi detail internal aplikasi.
     throw new ApiError({
       code: 'INTERNAL',
-      message: internalErrorMessage,
+      message: id.error.internal,
       requestId: crypto.randomUUID(),
       retryable: false,
     });

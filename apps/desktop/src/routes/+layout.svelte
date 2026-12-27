@@ -4,7 +4,7 @@
   import { onMount } from 'svelte';
   import { getStartupDbStatus } from '../lib/api/app';
   import StartupError from '../lib/components/StartupError.svelte';
-  import { startupError } from '../lib/i18n/id';
+  import { id } from '../lib/i18n/id';
   import type { DbStatus } from '../lib/types/app';
 
   let { children }: { children: Snippet } = $props();
@@ -26,7 +26,7 @@
 </script>
 
 {#if db === null}
-  <p aria-live="polite">{startupError.loading}</p>
+  <p aria-live="polite">{id.startupError.loading}</p>
 {:else if db === 'ok'}
   {@render children()}
 {:else}
