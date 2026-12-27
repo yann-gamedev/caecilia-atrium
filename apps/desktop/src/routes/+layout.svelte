@@ -5,6 +5,7 @@
   import { page } from '$app/state';
   import { getStartupDbStatus } from '../lib/api/app';
   import StartupError from '../lib/components/StartupError.svelte';
+  import ToastHost from '../lib/components/ui/ToastHost.svelte';
   import { id } from '../lib/i18n/id';
   import type { DbStatus } from '../lib/types/app';
 
@@ -38,3 +39,5 @@
 {:else}
   <StartupError status={db} {retrying} onretry={retry} />
 {/if}
+
+<ToastHost />
