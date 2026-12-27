@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { invoke } from '@tauri-apps/api/core';
 
-import { getStartupDbStatus, getStatus } from './app';
+import { getStartupStatus, getStatus } from './app';
 
 vi.mock('@tauri-apps/api/core', () => ({
   invoke: vi.fn(),
@@ -22,11 +22,11 @@ describe('app status', () => {
 
   it.each(['ok', 'locked', 'error'] as const)('meneruskan status DB %s', async (db) => {
     invokeMock.mockResolvedValueOnce({ db, modules: [] });
-    await expect(getStartupDbStatus()).resolves.toBe(db);
+    await expect(getStartupStatus()).resolves.toEqual({ db, modules: [] });
   });
 
   it('menganggap galat IPC sebagai DB error', async () => {
     invokeMock.mockRejectedValueOnce(new Error('ipc mati'));
-    await expect(getStartupDbStatus()).resolves.toBe('error');
+    await expect(getStartupStatus()).resolves.toEqual({ db: 'error', modules: [] });
   });
 });

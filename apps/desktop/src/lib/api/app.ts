@@ -1,4 +1,4 @@
-import type { AppInfo, AppStatus, DbStatus } from '../types/app';
+import type { AppInfo, AppStatus } from '../types/app';
 import { call } from './client';
 
 export function getInfo(): Promise<AppInfo> {
@@ -9,11 +9,11 @@ export function getStatus(): Promise<AppStatus> {
   return call<AppStatus>('app_get_status');
 }
 
-/** Status DB untuk layar startup. Galat IPC dianggap DB tidak bisa dipakai. */
-export async function getStartupDbStatus(): Promise<DbStatus> {
+/** Status untuk layar startup. Galat IPC dianggap DB tidak bisa dipakai. */
+export async function getStartupStatus(): Promise<AppStatus> {
   try {
-    return (await getStatus()).db;
+    return await getStatus();
   } catch {
-    return 'error';
+    return { db: 'error', modules: [] };
   }
 }

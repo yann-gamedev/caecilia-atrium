@@ -36,7 +36,7 @@ pub fn run() -> tauri::Result<()> {
                 if single_instance_startup.fetch_or(ACTIVATION_REQUESTED, Ordering::Relaxed) & READY
                     != 0
                 {
-                    lifecycle::request_main_window(app, |_| {});
+                    lifecycle::request_main_window(app, None, |_| {});
                 }
             },
         ))
@@ -66,7 +66,7 @@ pub fn run() -> tauri::Result<()> {
             let activation_requested =
                 startup.fetch_or(READY, Ordering::Relaxed) & ACTIVATION_REQUESTED != 0;
             if !minimized || activation_requested {
-                lifecycle::request_main_window(app, |_| {});
+                lifecycle::request_main_window(app, None, |_| {});
             }
         }
     });

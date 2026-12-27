@@ -3,7 +3,7 @@
 use std::ffi::OsStr;
 use std::sync::{Mutex, PoisonError};
 
-use tauri::utils::config::WindowConfig;
+use tauri::utils::config::{WebviewUrl, WindowConfig};
 use tauri::{
     AppHandle, Manager, Runtime, WebviewWindow, WebviewWindowBuilder, Window, WindowEvent,
 };
@@ -56,6 +56,15 @@ fn main_window_config(config: &tauri::Config) -> tauri::Result<&WindowConfig> {
         .ok_or(tauri::Error::WindowNotFound)
 }
 
+/// Konfigurasi untuk window baru, dibuka langsung di `route` jika ada.
+fn config_at_route(config: &WindowConfig, route: Option<&str>) -> WindowConfig {
+    let mut config = config.clone();
+    if let Some(route) = route {
+        config.url = WebviewUrl::App(route.into());
+    }
+    config
+}
+
 fn show_and_focus<R: Runtime>(window: &WebviewWindow<R>) {
     let _ = window.show();
     let _ = window.unminimize();
@@ -63,19 +72,23 @@ fn show_and_focus<R: Runtime>(window: &WebviewWindow<R>) {
 }
 
 /// Menjadwalkan pembuatan atau pemulihan window utama.
+///
+/// `route` hanya berlaku untuk window yang baru dibuat, karena halamannya belum bisa menerima
+/// event dari `after_open`.
 pub(crate) fn request_main_window<R: Runtime>(
     app: &AppHandle<R>,
+    route: Option<&'static str>,
     after_open: impl FnOnce(&AppHandle<R>) + Send + 'static,
 ) {
     let app = app.clone();
     // WebView2 dapat deadlock jika dibuat langsung dari callback native Windows.
-    tauri::async_runtime::spawn_blocking(move || match ensure_main_window(&app) {
+    tauri::async_runtime::spawn_blocking(move || match ensure_main_window(&app, route) {
         Ok(()) => after_open(&app),
         Err(_) => tracing::error!(error_code = "WINDOW_OPEN_FAILED", "Dashboard gagal dibuka"),
     });
 }
 
-fn ensure_main_window<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
+fn ensure_main_window<R: Runtime>(app: &AppHandle<R>, route: Option<&str>) -> tauri::Result<()> {
     let _creation = MAIN_WINDOW_CREATION
         .lock()
         .unwrap_or_else(PoisonError::into_inner);
@@ -83,9 +96,9 @@ fn ensure_main_window<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
     let window = if let Some(window) = app.get_webview_window(crate::MAIN_WINDOW_LABEL) {
         window
     } else {
-        let config = main_window_config(app.config())?;
+        let config = config_at_route(main_window_config(app.config())?, route);
         // Daftarkan handler window sebelum pengguna dapat berinteraksi.
-        WebviewWindowBuilder::from_config(app, config)?
+        WebviewWindowBuilder::from_config(app, &config)?
             .visible(false)
             .build()?
     };
@@ -137,6 +150,16 @@ mod tests {
         let config = main_window_config(context.config()).expect("konfigurasi main harus ada");
         assert_eq!(config.label, crate::MAIN_WINDOW_LABEL);
         assert!(!config.create);
+    }
+
+    #[test]
+    fn new_window_opens_at_requested_route() {
+        let config = WindowConfig::default();
+        assert_eq!(config_at_route(&config, None).url, config.url);
+        assert_eq!(
+            config_at_route(&config, Some("/settings")).url,
+            WebviewUrl::App("/settings".into())
+        );
     }
 
     #[test]

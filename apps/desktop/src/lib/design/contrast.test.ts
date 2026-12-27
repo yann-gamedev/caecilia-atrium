@@ -36,6 +36,9 @@ const pairs: [text: string, background: string, minimum: number][] = [
   ['--on-accent', '--accent-solid', 4.5],
   ['--on-accent', '--accent-solid-hover', 4.5],
   ['--negative', '--negative-tint', 4.5],
+  // Item nav aktif: label dan ikon.
+  ['--text', '--accent-tint', 4.5],
+  ['--accent', '--accent-tint', 3],
   // Area input: teks, placeholder, dan pesan error di bawahnya.
   ['--text', '--surface-sunken', 4.5],
   ['--text-secondary', '--surface-sunken', 3],
