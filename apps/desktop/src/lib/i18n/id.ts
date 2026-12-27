@@ -13,6 +13,15 @@ export const id = {
     retrying: 'Mencoba…',
     loading: 'Memuat…',
   },
+  errorState: {
+    retry: 'Coba lagi',
+    retrying: 'Mencoba…',
+  },
+  /** Awalan untuk pembaca layar, karena jenis toast terlihat hanya dari ikonnya. */
+  toast: {
+    success: 'Berhasil:',
+    error: 'Gagal:',
+  },
   time: {
     justNow: 'baru saja',
     minutesAgo: (count: number) => `${count} menit lalu`,
