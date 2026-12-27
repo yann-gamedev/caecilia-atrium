@@ -42,11 +42,12 @@ Semua nilai ada di `apps/desktop/src/lib/design/tokens.css`. Komponen hanya bole
 | `--border-strong` | `#C7C7CC` | `#363B47` | Border input, divider tegas |
 | `--text` | `#1D1D1F` | `#F2F2F5` | Teks utama |
 | `--text-secondary` | `#6E6E73` | `#9A9DA6` | Label, metadata |
-| `--text-tertiary` | `#A1A1A6` | `#6B6F7A` | Placeholder, sumbu chart |
-| `--accent` | `#0071E3` | `#0A84FF` | Tombol primary, item nav aktif, garis chart |
+| `--text-tertiary` | `#8A8A8F` | `#6B6F7A` | Placeholder, sumbu chart |
+| `--accent` | `#0071E3` | `#0A84FF` | Item nav aktif, garis chart, teks beraksen |
 | `--accent-hover` | `#0062C4` | `#3395FF` | |
+| `--accent-solid` | `#0071E3` | `#0071E3` | Latar tombol primary, di bawah `--on-accent` |
 | `--accent-tint` | `#E8F1FC` | `#132235` | Latar nav aktif, isi area chart, badge info |
-| `--on-accent` | `#FFFFFF` | `#FFFFFF` | Teks di atas aksen |
+| `--on-accent` | `#FFFFFF` | `#FFFFFF` | Teks di atas `--accent-solid` |
 | `--positive` | `#1E8E3E` | `#30D158` | Income, budget aman |
 | `--positive-tint` | `#E6F4EA` | `#12261A` | |
 | `--negative` | `#D70015` | `#FF453A` | Expense, error, budget lewat |
@@ -55,7 +56,7 @@ Semua nilai ada di `apps/desktop/src/lib/design/tokens.css`. Komponen hanya bole
 | `--warning-tint` | `#FFF1E0` | `#2D2010` | |
 | `--focus-ring` | `#0071E3` | `#0A84FF` | Outline 2px offset 2px |
 
-Semua tint sudah berupa warna solid (hasil campuran di atas surface), bukan rgba. Kombinasi teks dan latar wajib lolos WCAG AA (4.5:1 untuk teks normal). T-031 menyertakan test kontras otomatis untuk pasangan `--text*` di atas `--bg`, `--surface`, dan `--surface-raised`.
+Semua tint sudah berupa warna solid (hasil campuran di atas surface), bukan rgba. Kombinasi teks dan latar wajib lolos WCAG AA (4.5:1 untuk teks normal). T-031 menyertakan test kontras otomatis untuk pasangan `--text*` di atas `--bg`, `--surface`, dan `--surface-raised`, serta `--on-accent` di atas `--accent-solid`. `--text-tertiary` cukup 3:1 karena hanya untuk placeholder dan sumbu.
 
 **Palet kategori** (untuk ikon dan chart kategori; 8 warna, diputar sesuai `sortOrder`): `#0A84FF #30D158 #FF9F0A #FF453A #BF5AF2 #64D2FF #FFD60A #AC8E68`. Di light theme, warna yang sama dipakai sebagai ikon di atas tint 12% yang sudah dihitung menjadi hex.
 
