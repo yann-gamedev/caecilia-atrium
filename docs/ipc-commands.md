@@ -42,8 +42,8 @@ type Page<T> = { items: T[]; nextCursor: string | null };
 
 ```ts
 type SettingsDTO = {
-  theme: 'system' | 'light' | 'dark';
-  autostart: boolean;
+  theme: 'system' | 'light' | 'dark';      // default 'system'
+  autostart: boolean;                      // default false
   startMinimizedToTray: boolean;          // default true
   closeToTray: boolean;                    // default true
   defaultCurrencyCode: string;             // default 'IDR'

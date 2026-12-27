@@ -43,7 +43,9 @@ pub fn run() -> tauri::Result<()> {
         .manage(AppState::default())
         .invoke_handler(tauri::generate_handler![
             commands::app::app_get_info,
-            commands::app::app_get_status
+            commands::app::app_get_status,
+            commands::settings::settings_get,
+            commands::settings::settings_update
         ])
         .setup(|app| {
             tray::setup(app.handle())?;
