@@ -1,11 +1,13 @@
 <script lang="ts">
-  import { startupError as text } from '../i18n/id';
+  import { id } from '../i18n/id';
 
   let {
     status,
     retrying,
     onretry,
   }: { status: 'locked' | 'error'; retrying: boolean; onretry: () => void } = $props();
+
+  const text = id.startupError;
 </script>
 
 <main class="startup-error" aria-labelledby="startup-error-title">

@@ -94,7 +94,7 @@ Total: **96 tugas** (Phase 0: 39, Phase 1: 57).
 |---|---|---|---|---|
 | [ ] | [T-030](T-030.md) | tokens.css + font + base CSS | S | T-002 |
 | [ ] | [T-031](T-031.md) | Test kontras warna | S | T-030, T-004 |
-| [ ] | [T-032](T-032.md) | i18n + format uang/tanggal | S | T-004 |
+| [x] | [T-032](T-032.md) | i18n + format uang/tanggal | S | T-004 |
 | [ ] | [T-033](T-033.md) | Komponen: Button, Card, Badge | S | T-030 |
 | [ ] | [T-034](T-034.md) | Komponen form | S | T-033 |
 | [ ] | [T-035](T-035.md) | Komponen Sheet + Dialog | S | T-033 |
