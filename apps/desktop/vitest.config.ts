@@ -7,6 +7,8 @@ export default mergeConfig(
     test: {
       include: ['src/**/*.test.ts'],
       environment: 'node',
+      // Tanpa ini Vitest mengosongkan isi CSS, padahal test kontras membacanya.
+      css: { include: /tokens\.css/ },
     },
   }),
 );

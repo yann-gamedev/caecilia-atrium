@@ -12,9 +12,10 @@
   --border-strong: #c7c7cc;
   --text: #1d1d1f;
   --text-secondary: #6e6e73;
-  --text-tertiary: #a1a1a6;
+  --text-tertiary: #8a8a8f;
   --accent: #0071e3;
   --accent-hover: #0062c4;
+  --accent-solid: #0071e3;
   --accent-tint: #e8f1fc;
   --on-accent: #ffffff;
   --positive: #1e8e3e;
@@ -52,6 +53,7 @@
   --text-tertiary: #6b6f7a;
   --accent: #0a84ff;
   --accent-hover: #3395ff;
+  --accent-solid: #0071e3;
   --accent-tint: #132235;
   --on-accent: #ffffff;
   --positive: #30d158;
