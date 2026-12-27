@@ -5,6 +5,7 @@ use tracing::Instrument;
 use uuid::Uuid;
 
 pub(crate) mod app;
+pub(crate) mod settings;
 
 async fn run_command<T>(
     name: &'static str,

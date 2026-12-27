@@ -3,5 +3,11 @@
   "identifier": "main-window",
   "description": "Izin jendela utama: fitur inti Tauri dan command aplikasi yang terdaftar di build.rs.",
   "windows": ["main"],
-  "permissions": ["core:default", "allow-app-get-info", "allow-app-get-status"]
+  "permissions": [
+    "core:default",
+    "allow-app-get-info",
+    "allow-app-get-status",
+    "allow-settings-get",
+    "allow-settings-update"
+  ]
 }

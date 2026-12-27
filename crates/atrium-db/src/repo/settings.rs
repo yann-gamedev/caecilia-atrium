@@ -148,4 +148,24 @@ mod tests {
         assert_eq!(error.code(), ErrorCode::Internal);
         Ok(())
     }
+
+    #[test]
+    fn settings_service_reads_defaults_then_persisted_changes() -> TestResult {
+        use atrium_core::settings::{self, SettingsDTO};
+
+        let (_directory, db, runtime) = open()?;
+        assert_eq!(
+            runtime.block_on(settings::get(&db))?,
+            SettingsDTO::default()
+        );
+
+        let changes = serde_json::from_value(json!({
+            "theme": "dark",
+            "modules": { "calendar": true },
+        }))?;
+        let updated = runtime.block_on(settings::update(&db, changes))?;
+        assert_ne!(updated, SettingsDTO::default());
+        assert_eq!(runtime.block_on(settings::get(&db))?, updated);
+        Ok(())
+    }
 }
