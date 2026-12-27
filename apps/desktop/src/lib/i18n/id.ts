@@ -44,6 +44,9 @@ export const id = {
     retry: 'Coba lagi',
     retrying: 'Mencoba…',
   },
+  sheet: {
+    close: 'Tutup',
+  },
   /** Awalan untuk pembaca layar, karena jenis toast terlihat hanya dari ikonnya. */
   toast: {
     success: 'Berhasil:',

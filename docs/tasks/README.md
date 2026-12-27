@@ -97,7 +97,7 @@ Total: **96 tugas** (Phase 0: 39, Phase 1: 57).
 | [x] | [T-032](T-032.md) | i18n + format uang/tanggal | S | T-004 |
 | [x] | [T-033](T-033.md) | Komponen: Button, Card, Badge | S | T-030 |
 | [x] | [T-034](T-034.md) | Komponen form | S | T-033 |
-| [ ] | [T-035](T-035.md) | Komponen Sheet + Dialog | S | T-033 |
+| [x] | [T-035](T-035.md) | Komponen Sheet + Dialog | S | T-033 |
 | [x] | [T-036](T-036.md) | Komponen feedback | S | T-033 |
 | [x] | [T-037](T-037.md) | AppShell: sidebar + topbar | S | T-034, T-023, T-032 |
 | [ ] | [T-038](T-038.md) | Halaman Pengaturan › Umum | S | T-037, T-026, T-027 |
