@@ -4,10 +4,12 @@
   import { onMount } from 'svelte';
   import { page } from '$app/state';
   import { getStartupStatus } from '../lib/api/app';
+  import { getSettings } from '../lib/api/settings';
   import AppShell from '../lib/components/shell/AppShell.svelte';
   import StartupError from '../lib/components/StartupError.svelte';
   import ToastHost from '../lib/components/ui/ToastHost.svelte';
   import { id } from '../lib/i18n/id';
+  import { theme } from '../lib/stores/theme.svelte';
   import type { AppStatus } from '../lib/types/app';
 
   let { children }: { children: Snippet } = $props();
@@ -20,6 +22,12 @@
 
   async function checkStatus() {
     status = await getStartupStatus();
+    if (status.db !== 'ok') return;
+    try {
+      theme.set((await getSettings()).theme);
+    } catch {
+      // Tema dari shell tetap dipakai.
+    }
   }
 
   async function retry() {

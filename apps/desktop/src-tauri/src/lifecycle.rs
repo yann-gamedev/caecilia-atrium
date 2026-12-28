@@ -1,12 +1,37 @@
 //! Pengaturan lifecycle window utama, startup minimized, dan close-to-tray.
 
 use std::ffi::OsStr;
-use std::sync::{Mutex, PoisonError};
+use std::sync::{Mutex, PoisonError, mpsc};
+use std::time::Duration;
 
+use atrium_core::settings::{self, Theme};
 use tauri::utils::config::{WebviewUrl, WindowConfig};
+use tauri::window::Color;
 use tauri::{
     AppHandle, Manager, Runtime, WebviewWindow, WebviewWindowBuilder, Window, WindowEvent,
 };
+
+use crate::state::AppState;
+
+/// Batas menunggu tema tersimpan, supaya DB yang terkunci tidak menahan window.
+const THEME_TIMEOUT: Duration = Duration::from_secs(1);
+
+/// Dijalankan sebelum halaman dibaca, sehingga elemen `<html>` bisa jadi belum ada.
+const THEME_SCRIPT: &str = "((preference) => {
+  const dark =
+    preference === 'system'
+      ? matchMedia('(prefers-color-scheme: dark)').matches
+      : preference === 'dark';
+  const apply = () => {
+    const root = document.documentElement;
+    if (root) root.dataset.theme = dark ? 'dark' : 'light';
+    return root;
+  };
+  if (apply()) return;
+  new MutationObserver((_, observer) => apply() && observer.disconnect()).observe(document, {
+    childList: true,
+  });
+})";
 
 /// Argumen baris perintah untuk memulai aplikasi hanya di system tray.
 const MINIMIZED_ARG: &str = "--minimized";
@@ -65,6 +90,48 @@ fn config_at_route(config: &WindowConfig, route: Option<&str>) -> WindowConfig {
     config
 }
 
+fn theme_script(theme: Theme) -> String {
+    let preference = match theme {
+        Theme::System => "system",
+        Theme::Light => "light",
+        Theme::Dark => "dark",
+    };
+    format!("{THEME_SCRIPT}('{preference}');")
+}
+
+fn is_dark(theme: Theme, system_is_dark: bool) -> bool {
+    match theme {
+        Theme::System => system_is_dark,
+        Theme::Light => false,
+        Theme::Dark => true,
+    }
+}
+
+/// Warna `--bg` dari `tokens.css`, tampil sebelum halaman pertama kali digambar.
+fn window_background(dark: bool) -> Color {
+    if dark {
+        Color(0x0b, 0x0c, 0x0f, 0xff)
+    } else {
+        Color(0xf5, 0xf5, 0xf7, 0xff)
+    }
+}
+
+/// Tema tersimpan, atau tema sistem jika DB tidak bisa dibaca tepat waktu.
+fn saved_theme<R: Runtime>(app: &AppHandle<R>) -> Theme {
+    let (sender, receiver) = mpsc::channel();
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        if let Ok(database) = app.state::<AppState>().database().await
+            && let Ok(settings) = settings::get(&database.db).await
+        {
+            let _ = sender.send(settings.theme);
+        }
+    });
+    receiver
+        .recv_timeout(THEME_TIMEOUT)
+        .unwrap_or(Theme::System)
+}
+
 fn show_and_focus<R: Runtime>(window: &WebviewWindow<R>) {
     let _ = window.show();
     let _ = window.unminimize();
@@ -97,10 +164,17 @@ fn ensure_main_window<R: Runtime>(app: &AppHandle<R>, route: Option<&str>) -> ta
         window
     } else {
         let config = config_at_route(main_window_config(app.config())?, route);
+        let theme = saved_theme(app);
         // Daftarkan handler window sebelum pengguna dapat berinteraksi.
-        WebviewWindowBuilder::from_config(app, &config)?
+        let window = WebviewWindowBuilder::from_config(app, &config)?
             .visible(false)
-            .build()?
+            .initialization_script(theme_script(theme))
+            .build()?;
+        let system_is_dark = matches!(window.theme(), Ok(tauri::Theme::Dark));
+        // Latar bawaan WebView2 putih, jadi diganti sebelum window ditampilkan.
+        let _ =
+            window.set_background_color(Some(window_background(is_dark(theme, system_is_dark))));
+        window
     };
     show_and_focus(&window);
     Ok(())
@@ -160,6 +234,35 @@ mod tests {
             config_at_route(&config, Some("/settings")).url,
             WebviewUrl::App("/settings".into())
         );
+    }
+
+    #[test]
+    fn theme_script_receives_the_saved_preference() {
+        assert!(theme_script(Theme::Dark).ends_with("('dark');"));
+        assert!(theme_script(Theme::Light).ends_with("('light');"));
+        assert!(theme_script(Theme::System).ends_with("('system');"));
+    }
+
+    #[test]
+    fn window_background_matches_design_tokens() {
+        let tokens = include_str!("../../src/lib/design/tokens.css");
+        let backgrounds: Vec<_> = tokens
+            .lines()
+            .filter_map(|line| line.trim().strip_prefix("--bg: "))
+            .collect();
+        let hex = |Color(r, g, b, _)| format!("#{r:02x}{g:02x}{b:02x};");
+        assert_eq!(
+            backgrounds,
+            [hex(window_background(false)), hex(window_background(true))]
+        );
+    }
+
+    #[test]
+    fn saved_theme_wins_over_the_system_theme() {
+        assert!(is_dark(Theme::Dark, false));
+        assert!(!is_dark(Theme::Light, true));
+        assert!(is_dark(Theme::System, true));
+        assert!(!is_dark(Theme::System, false));
     }
 
     #[test]
