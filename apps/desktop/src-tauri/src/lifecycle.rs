@@ -34,7 +34,7 @@ const THEME_SCRIPT: &str = "((preference) => {
 })";
 
 /// Argumen baris perintah untuk memulai aplikasi hanya di system tray.
-const MINIMIZED_ARG: &str = "--minimized";
+pub(crate) const MINIMIZED_ARG: &str = "--minimized";
 
 static MAIN_WINDOW_CREATION: Mutex<()> = Mutex::new(());
 

@@ -40,12 +40,18 @@ pub fn run() -> tauri::Result<()> {
                 }
             },
         ))
+        .plugin(
+            tauri_plugin_autostart::Builder::new()
+                .arg(lifecycle::MINIMIZED_ARG)
+                .build(),
+        )
         .manage(AppState::default())
         .invoke_handler(tauri::generate_handler![
             commands::app::app_get_info,
             commands::app::app_get_status,
             commands::settings::settings_get,
-            commands::settings::settings_update
+            commands::settings::settings_update,
+            commands::system::system_set_autostart
         ])
         .setup(|app| {
             tray::setup(app.handle())?;
