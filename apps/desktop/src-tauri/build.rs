@@ -14,6 +14,7 @@ const APP_COMMANDS: &[&str] = &[
     "settings_get",
     "settings_update",
     "system_set_autostart",
+    "system_quit",
 ];
 
 fn main() {

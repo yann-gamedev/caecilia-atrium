@@ -4,7 +4,7 @@ use std::ffi::OsStr;
 use std::sync::{Mutex, PoisonError, mpsc};
 use std::time::Duration;
 
-use atrium_core::settings::{self, Theme};
+use atrium_core::settings::{self, SettingsDTO, Theme};
 use tauri::utils::config::{WebviewUrl, WindowConfig};
 use tauri::window::Color;
 use tauri::{
@@ -38,23 +38,16 @@ pub(crate) const MINIMIZED_ARG: &str = "--minimized";
 
 static MAIN_WINDOW_CREATION: Mutex<()> = Mutex::new(());
 
-/// Menentukan apakah penutupan window `main` disembunyikan ke system tray.
+/// Menutup window utama berarti keluar penuh jika pengguna mematikan `closeToTray`.
 ///
-/// Nilai default sementara selalu aktif; pengaturan pengguna disambungkan di T-039.
-pub(crate) const CLOSE_TO_TRAY: bool = true;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum CloseAction {
-    HideToTray,
-    AllowClose,
+/// Tanpa pengaturan yang terbaca, aplikasi tetap di tray supaya tidak berhenti tanpa diminta.
+fn quits_on_close(settings: Option<&SettingsDTO>) -> bool {
+    settings.is_some_and(|settings| !settings.close_to_tray)
 }
 
-fn close_action_for_window(label: &str, close_to_tray: bool) -> CloseAction {
-    if close_to_tray && label == crate::MAIN_WINDOW_LABEL {
-        CloseAction::HideToTray
-    } else {
-        CloseAction::AllowClose
-    }
+/// `--minimized` hanya berlaku selama pengguna mengaktifkan `startMinimizedToTray`.
+fn opens_window_at_start(minimized: bool, settings: Option<&SettingsDTO>) -> bool {
+    !minimized || settings.is_some_and(|settings| !settings.start_minimized_to_tray)
 }
 
 fn should_start_minimized_from_args<I, S>(args: I) -> bool
@@ -116,14 +109,17 @@ fn window_background(dark: bool) -> Color {
     }
 }
 
+async fn read_settings<R: Runtime>(app: &AppHandle<R>) -> Option<SettingsDTO> {
+    let database = app.state::<AppState>().database().await.ok()?;
+    settings::get(&database.db).await.ok()
+}
+
 /// Tema tersimpan, atau tema sistem jika DB tidak bisa dibaca tepat waktu.
 fn saved_theme<R: Runtime>(app: &AppHandle<R>) -> Theme {
     let (sender, receiver) = mpsc::channel();
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
-        if let Ok(database) = app.state::<AppState>().database().await
-            && let Ok(settings) = settings::get(&database.db).await
-        {
+        if let Some(settings) = read_settings(&app).await {
             let _ = sender.send(settings.theme);
         }
     });
@@ -180,14 +176,37 @@ fn ensure_main_window<R: Runtime>(app: &AppHandle<R>, route: Option<&str>) -> ta
     Ok(())
 }
 
-/// Menangani event window Tauri untuk menyembunyikan window `main` ke tray saat ditutup.
-pub(crate) fn handle_window_event<R: Runtime>(window: &Window<R>, event: &WindowEvent) {
-    if let WindowEvent::CloseRequested { api, .. } = event
-        && close_action_for_window(window.label(), CLOSE_TO_TRAY) == CloseAction::HideToTray
-    {
-        api.prevent_close();
-        let _ = window.hide();
+/// Membuka window utama saat aplikasi mulai, kecuali jika harus tetap di tray.
+pub(crate) fn open_at_start<R: Runtime>(app: &AppHandle<R>, minimized: bool) {
+    if !minimized {
+        request_main_window(app, None, |_| {});
+        return;
     }
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        if opens_window_at_start(minimized, read_settings(&app).await.as_ref()) {
+            request_main_window(&app, None, |_| {});
+        }
+    });
+}
+
+/// Menutup window utama: sembunyikan ke tray, atau keluar penuh sesuai `closeToTray`.
+pub(crate) fn handle_window_event<R: Runtime>(window: &Window<R>, event: &WindowEvent) {
+    let WindowEvent::CloseRequested { api, .. } = event else {
+        return;
+    };
+    if window.label() != crate::MAIN_WINDOW_LABEL {
+        return;
+    }
+    // Sembunyikan dulu, supaya membaca pengaturan tidak menahan window.
+    api.prevent_close();
+    let _ = window.hide();
+    let app = window.app_handle().clone();
+    tauri::async_runtime::spawn(async move {
+        if quits_on_close(read_settings(&app).await.as_ref()) {
+            app.exit(0);
+        }
+    });
 }
 
 #[cfg(test)]
@@ -275,35 +294,30 @@ mod tests {
     }
 
     #[test]
-    fn close_to_tray_defaults_to_enabled_until_t039() {
-        const { assert!(CLOSE_TO_TRAY) };
-        assert_eq!(
-            close_action_for_window(crate::MAIN_WINDOW_LABEL, CLOSE_TO_TRAY),
-            CloseAction::HideToTray
-        );
+    fn closing_the_window_follows_the_close_to_tray_setting() {
+        let mut settings = SettingsDTO::default();
+        assert!(!quits_on_close(Some(&settings)));
+        settings.close_to_tray = false;
+        assert!(quits_on_close(Some(&settings)));
     }
 
     #[test]
-    fn main_window_hides_to_tray_when_enabled() {
-        assert_eq!(
-            close_action_for_window(crate::MAIN_WINDOW_LABEL, true),
-            CloseAction::HideToTray
-        );
+    fn closing_the_window_stays_in_tray_when_settings_are_unreadable() {
+        assert!(!quits_on_close(None));
     }
 
     #[test]
-    fn secondary_windows_and_disabled_setting_allow_close() {
-        assert_eq!(
-            close_action_for_window("secondary", true),
-            CloseAction::AllowClose
-        );
-        assert_eq!(
-            close_action_for_window(crate::MAIN_WINDOW_LABEL, false),
-            CloseAction::AllowClose
-        );
-        assert_eq!(
-            close_action_for_window("secondary", false),
-            CloseAction::AllowClose
-        );
+    fn minimized_start_follows_the_start_minimized_setting() {
+        let mut settings = SettingsDTO::default();
+        assert!(!opens_window_at_start(true, Some(&settings)));
+        settings.start_minimized_to_tray = false;
+        assert!(opens_window_at_start(true, Some(&settings)));
+        assert!(!opens_window_at_start(true, None));
+    }
+
+    #[test]
+    fn normal_start_always_opens_the_window() {
+        assert!(opens_window_at_start(false, Some(&SettingsDTO::default())));
+        assert!(opens_window_at_start(false, None));
     }
 }

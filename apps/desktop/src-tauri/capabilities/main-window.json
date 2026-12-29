@@ -9,6 +9,7 @@
     "allow-app-get-status",
     "allow-settings-get",
     "allow-settings-update",
-    "allow-system-set-autostart"
+    "allow-system-set-autostart",
+    "allow-system-quit"
   ]
 }
