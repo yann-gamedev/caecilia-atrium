@@ -6,6 +6,7 @@ use uuid::Uuid;
 
 pub(crate) mod app;
 pub(crate) mod settings;
+pub(crate) mod system;
 
 async fn run_command<T>(
     name: &'static str,

@@ -8,6 +8,7 @@
     "allow-app-get-info",
     "allow-app-get-status",
     "allow-settings-get",
-    "allow-settings-update"
+    "allow-settings-update",
+    "allow-system-set-autostart"
   ]
 }
