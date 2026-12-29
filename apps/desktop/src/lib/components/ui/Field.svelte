@@ -14,16 +14,18 @@
     error?: string;
     /** Kontrol di samping label, untuk checkbox dan toggle. */
     inline?: boolean;
+    /** Label di kiri dan kontrol di kanan, untuk baris pengaturan. */
+    row?: boolean;
     control: Snippet<[ControlAttributes]>;
   };
 
-  let { label, helper, error, inline = false, control }: Props = $props();
+  let { label, helper, error, inline = false, row = false, control }: Props = $props();
 
   const id = $props.id();
   const message = $derived(error || helper);
 </script>
 
-<div class={['field', { inline, invalid: error }]}>
+<div class={['field', { inline: inline && !row, row, invalid: error }]}>
   <label for={id}>{label}</label>
   {@render control({
     id,
@@ -68,6 +70,27 @@
 
     & p {
       grid-column: 2;
+    }
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--space-6);
+
+    & label {
+      grid-column: 1;
+      grid-row: 1;
+      font: var(--type-body);
+    }
+
+    & > :global(:is(input, select)) {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+
+    &:not(:has(p)) > :global(:is(input, select)) {
+      grid-row: 1;
     }
   }
 

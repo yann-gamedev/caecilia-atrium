@@ -7,13 +7,15 @@
     label: string;
     helper?: string;
     error?: string;
+    /** Label di kiri dan kontrol di kanan, untuk baris pengaturan. */
+    row?: boolean;
     checked?: boolean;
   };
 
-  let { label, helper, error, checked = $bindable(false), ...rest }: Props = $props();
+  let { label, helper, error, row = false, checked = $bindable(false), ...rest }: Props = $props();
 </script>
 
-<Field {label} {helper} {error} inline>
+<Field {label} {helper} {error} {row} inline>
   {#snippet control(attributes)}
     <input {...rest} {...attributes} type="checkbox" role="switch" bind:checked />
   {/snippet}

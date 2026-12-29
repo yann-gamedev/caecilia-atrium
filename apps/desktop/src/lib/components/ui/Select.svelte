@@ -7,6 +7,8 @@
     label: string;
     helper?: string;
     error?: string;
+    /** Label di kiri dan kontrol di kanan, untuk baris pengaturan. */
+    row?: boolean;
     options: readonly { value: T; label: string; disabled?: boolean }[];
     /** Tampil saat `value` masih `''`. */
     placeholder?: string;
@@ -17,6 +19,7 @@
     label,
     helper,
     error,
+    row = false,
     options,
     placeholder,
     value = $bindable(''),
@@ -24,7 +27,7 @@
   }: Props = $props();
 </script>
 
-<Field {label} {helper} {error}>
+<Field {label} {helper} {error} {row}>
   {#snippet control(attributes)}
     <select {...rest} {...attributes} class="control" bind:value>
       {#if placeholder}<option value="" disabled>{placeholder}</option>{/if}
