@@ -51,7 +51,8 @@ pub fn run() -> tauri::Result<()> {
             commands::app::app_get_status,
             commands::settings::settings_get,
             commands::settings::settings_update,
-            commands::system::system_set_autostart
+            commands::system::system_set_autostart,
+            commands::system::system_quit
         ])
         .setup(|app| {
             tray::setup(app.handle())?;
@@ -71,9 +72,7 @@ pub fn run() -> tauri::Result<()> {
             tracing::info!(start_minimized = minimized, "Aplikasi siap");
             let activation_requested =
                 startup.fetch_or(READY, Ordering::Relaxed) & ACTIVATION_REQUESTED != 0;
-            if !minimized || activation_requested {
-                lifecycle::request_main_window(app, None, |_| {});
-            }
+            lifecycle::open_at_start(app, minimized && !activation_requested);
         }
     });
     Ok(())

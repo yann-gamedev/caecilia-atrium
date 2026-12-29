@@ -38,6 +38,16 @@ pub(crate) async fn system_set_autostart(
     .await
 }
 
+/// Keluar penuh, termasuk dari tray.
+#[tauri::command]
+pub(crate) async fn system_quit(app: AppHandle) -> Result<(), AppErrorDTO> {
+    run_command("system_quit", async {
+        app.exit(0);
+        Ok(())
+    })
+    .await
+}
+
 /// Daftarkan ke Windows dulu, lalu simpan. Jika gagal disimpan, pendaftaran dikembalikan
 /// supaya pengaturan yang tampil tidak berbeda dari perilaku sebenarnya.
 async fn set_autostart(
