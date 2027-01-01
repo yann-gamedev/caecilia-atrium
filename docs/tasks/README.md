@@ -86,7 +86,7 @@ Total: **96 tugas** (Phase 0: 39, Phase 1: 57).
 | | ID | Tugas | Ukuran | Butuh |
 |---|---|---|---|---|
 | [x] | [T-028](T-028.md) | Script ukur process group | S | T-009 |
-| [ ] | [T-029](T-029.md) | Baseline performa pertama | S | T-028, T-027 |
+| [x] | [T-029](T-029.md) | Baseline performa pertama | S | T-028, T-027 |
 
 ### 0H · Fondasi UI
 
