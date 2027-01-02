@@ -1,3 +1,4 @@
+mod finance;
 pub(crate) mod migrations;
 mod settings;
 #[cfg(test)]

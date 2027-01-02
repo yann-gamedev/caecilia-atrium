@@ -49,6 +49,7 @@ pub fn run() -> tauri::Result<()> {
         .invoke_handler(tauri::generate_handler![
             commands::app::app_get_info,
             commands::app::app_get_status,
+            commands::finance::finance_list_currencies,
             commands::settings::settings_get,
             commands::settings::settings_update,
             commands::system::system_set_autostart,
