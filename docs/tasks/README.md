@@ -109,7 +109,7 @@ Total: **96 tugas** (Phase 0: 39, Phase 1: 57).
 
 | | ID | Tugas | Ukuran | Butuh |
 |---|---|---|---|---|
-| [ ] | [T-101](T-101.md) | Tipe uang dan tanggal di core | S | T-019 |
+| [x] | [T-101](T-101.md) | Tipe uang dan tanggal di core | S | T-019 |
 | [ ] | [T-102](T-102.md) | Currencies: repo + command | S | T-101, T-022 |
 | [ ] | [T-103](T-103.md) | Akun lokal: DTO + validasi | S | T-102 |
 | [ ] | [T-104](T-104.md) | Akun lokal: repo + service | S | T-103, T-018 |
