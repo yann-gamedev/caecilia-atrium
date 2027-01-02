@@ -7,6 +7,7 @@
     "core:default",
     "allow-app-get-info",
     "allow-app-get-status",
+    "allow-finance-list-currencies",
     "allow-settings-get",
     "allow-settings-update",
     "allow-system-set-autostart",

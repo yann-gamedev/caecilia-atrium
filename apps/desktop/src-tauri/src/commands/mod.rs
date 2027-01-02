@@ -5,6 +5,7 @@ use tracing::Instrument;
 use uuid::Uuid;
 
 pub(crate) mod app;
+pub(crate) mod finance;
 pub(crate) mod settings;
 pub(crate) mod system;
 
